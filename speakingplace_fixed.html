@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocab Master – Places & Feelings</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root {
+    --primary: #457B9D;
+    --secondary: #FFAFCC;
+    --bg-from: #A8DADC;
+    --bg-to: #e8f4f8;
+  }
+  * { font-family: 'Be Vietnam Pro', sans-serif; box-sizing: border-box; }
+  body {
+    background: linear-gradient(135deg, var(--bg-from) 0%, var(--bg-to) 100%);
+    min-height: 100vh;
+  }
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  .slide-up { animation: slideUp 0.35s cubic-bezier(.34,1.56,.64,1) forwards; }
+  @keyframes slideUp { from { opacity:0; transform:translateY(30px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+  .btn-press:active { transform: scale(.94); }
+  .card-hover { transition: box-shadow .2s, transform .2s; }
+  .card-hover:hover { box-shadow: 0 12px 32px rgba(69,123,157,.18); transform: translateY(-3px); }
+  .progress-bar-inner { transition: width .6s cubic-bezier(.4,0,.2,1); }
+  .choice-btn { transition: all .18s; border: 2.5px solid #e2e8f0; }
+  .choice-btn:hover { border-color: var(--primary); background: #f0f8ff; transform: scale(1.025); }
+  .choice-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+  .choice-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+  input:focus { outline: none; box-shadow: 0 0 0 3px rgba(69,123,157,.25); }
+  .confetti-piece {
+    position: fixed; top: -10px; border-radius: 3px;
+    animation: confettiFall linear forwards;
+    pointer-events: none; z-index: 9999;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity:1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+  }
+  .deep-dive { animation: slideUp .3s ease forwards; }
+  .tag { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.72rem; font-weight:600; }
+  @keyframes comboPop {
+    0% { opacity:0; transform:translateX(-50%) scale(.6); }
+    50% { opacity:1; transform:translateX(-50%) scale(1.1); }
+    80% { opacity:1; transform:translateX(-50%) scale(1); }
+    100% { opacity:0; transform:translateX(-50%) translateY(-20px) scale(.9); }
+  }
+  #vocab-list-page { display:none; }
+  .collapsible-content { max-height:0; overflow:hidden; transition: max-height .35s ease; }
+  .collapsible-content.open { max-height:600px; }
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:#f1f5f9; border-radius:3px; }
+  ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:3px; }
+  .nav-tab { transition: all .2s; border-bottom: 3px solid transparent; }
+  .nav-tab.active { border-bottom-color: var(--primary); color: var(--primary); font-weight:700; }
+</style>
+</head>
+<body class="text-slate-800">
+
+<!-- NAV -->
+<nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-white/60 shadow-sm">
+  <div class="max-w-3xl mx-auto px-4 flex items-center justify-between h-14">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🗺️</span>
+      <span class="font-black text-lg tracking-tight text-slate-800">VocabMaster</span>
+    </div>
+    <div class="flex gap-1">
+      <button onclick="showHome()" id="nav-home" class="nav-tab active px-3 py-1 text-sm rounded-t">🏠 Home</button>
+      <button onclick="showVocabList()" id="nav-list" class="nav-tab px-3 py-1 text-sm rounded-t">📚 Từ vựng</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="home-page" class="max-w-3xl mx-auto px-4 py-6">
+  <div class="text-center mb-8 fade-in">
+    <h1 class="text-4xl font-black text-slate-800 mb-2">Places & Feelings 🌆</h1>
+    <p class="text-slate-500 text-base">Học từ vựng IELTS Speaking – Topic: Places</p>
+    <div class="mt-3 inline-flex items-center gap-2 bg-white/70 rounded-full px-4 py-1.5 text-sm text-slate-600 shadow-sm">
+      <span id="total-words-badge">0 từ</span> · <span id="total-score-badge">0 điểm</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 fade-in">
+    <!-- Part 1 -->
+    <div onclick="startGame(1)" class="card-hover cursor-pointer bg-white/80 rounded-2xl p-5 shadow-md border border-white/60 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-10" style="background:var(--primary);transform:translate(30%,-30%)"></div>
+      <div class="text-3xl mb-2">🎯</div>
+      <h2 class="font-bold text-lg text-slate-800">Phần 1: Nhận biết</h2>
+      <p class="text-sm text-slate-500 mt-1">Trắc nghiệm · Điền từ · Nối nghĩa</p>
+      <div class="mt-3">
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>Tiến độ</span><span id="p1-pct">0%</span>
+        </div>
+        <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="p1-bar" class="progress-bar-inner h-full rounded-full" style="width:0%;background:var(--primary)"></div>
+        </div>
+      </div>
+      <div class="mt-2 text-xs font-semibold" style="color:var(--primary)" id="p1-score">0 / 65 câu</div>
+    </div>
+
+    <!-- Part 2 -->
+    <div onclick="startGame(2)" class="card-hover cursor-pointer bg-white/80 rounded-2xl p-5 shadow-md border border-white/60 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-10" style="background:#FFAFCC;transform:translate(30%,-30%)"></div>
+      <div class="text-3xl mb-2">✍️</div>
+      <h2 class="font-bold text-lg text-slate-800">Phần 2: Hoàn thành câu</h2>
+      <p class="text-sm text-slate-500 mt-1">Điền từ · Viết lại · Đặt câu</p>
+      <div class="mt-3">
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>Tiến độ</span><span id="p2-pct">0%</span>
+        </div>
+        <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="p2-bar" class="progress-bar-inner h-full rounded-full" style="width:0%;background:#FFAFCC"></div>
+        </div>
+      </div>
+      <div class="mt-2 text-xs font-semibold" style="color:#e879a8" id="p2-score">0 / 65 câu</div>
+    </div>
+
+    <!-- Part 3 -->
+    <div onclick="startGame(3)" class="card-hover cursor-pointer bg-white/80 rounded-2xl p-5 shadow-md border border-white/60 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-10" style="background:#a78bfa;transform:translate(30%,-30%)"></div>
+      <div class="text-3xl mb-2">🔀</div>
+      <h2 class="font-bold text-lg text-slate-800">Phần 3: Mixed Mode</h2>
+      <p class="text-sm text-slate-500 mt-1">MC + Fill · Combo điểm · Timer</p>
+      <div class="mt-3">
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>Tiến độ</span><span id="p3-pct">0%</span>
+        </div>
+        <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="p3-bar" class="progress-bar-inner h-full rounded-full" style="width:0%;background:#a78bfa"></div>
+        </div>
+      </div>
+      <div class="mt-2 text-xs font-semibold text-purple-500" id="p3-score">0 / 65 câu</div>
+    </div>
+
+    <!-- Part 4 -->
+    <div onclick="startGame(4)" class="card-hover cursor-pointer bg-white/80 rounded-2xl p-5 shadow-md border border-white/60 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-24 h-24 rounded-full opacity-10" style="background:#f59e0b;transform:translate(30%,-30%)"></div>
+      <div class="text-3xl mb-2">🏆</div>
+      <h2 class="font-bold text-lg text-slate-800">Phần 4: Master Test</h2>
+      <p class="text-sm text-slate-500 mt-1">3 dạng bài · Thống kê · Dashboard</p>
+      <div class="mt-3">
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>Tiến độ</span><span id="p4-pct">0%</span>
+        </div>
+        <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="p4-bar" class="progress-bar-inner h-full rounded-full" style="width:0%;background:#f59e0b"></div>
+        </div>
+      </div>
+      <div class="mt-2 text-xs font-semibold text-amber-500" id="p4-score">0 / 65 câu</div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME PAGE -->
+<div id="game-page" class="hidden max-w-2xl mx-auto px-4 py-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-2 fade-in">
+    <button onclick="exitGame()" class="btn-press flex items-center gap-1 text-slate-500 hover:text-slate-800 transition text-sm font-medium">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i> Thoát
+    </button>
+    <div class="text-center">
+      <span class="font-bold text-slate-700 text-sm" id="game-title">Phần 1</span>
+      <span class="text-slate-400 text-xs ml-1" id="q-counter">1/65</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <!-- Combo badge (Part 3 only) -->
+      <div id="combo-badge" class="hidden items-center gap-1 bg-orange-100 rounded-full px-2 py-0.5">
+        <span class="text-xs font-black text-orange-600" id="combo-text">🔥 x1</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <span class="text-xs text-slate-400">Điểm:</span>
+        <span class="font-black text-lg" id="live-score" style="color:var(--primary)">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="h-2 bg-white/60 rounded-full mb-2 overflow-hidden">
+    <div id="game-progress-bar" class="progress-bar-inner h-full rounded-full" style="width:0%;background:var(--primary)"></div>
+  </div>
+
+  <!-- Timer bar (Part 3 only) -->
+  <div id="timer-wrap" class="hidden mb-3">
+    <div class="flex justify-between text-xs text-slate-400 mb-1">
+      <span>⏱️ Thời gian</span>
+      <span id="timer-text">30s</span>
+    </div>
+    <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+      <div id="timer-bar" class="h-full rounded-full transition-none" style="width:100%;background:#10b981"></div>
+    </div>
+  </div>
+
+  <!-- Timer settings (Part 3) -->
+  <div id="timer-settings" class="hidden mb-3 flex gap-2 justify-end">
+    <span class="text-xs text-slate-400 self-center">Thời gian/câu:</span>
+    <button onclick="setTimerDur(0)" id="tbtn-0" class="text-xs px-2.5 py-1 rounded-full border border-slate-200 bg-white font-medium hover:border-blue-400 transition">∞</button>
+    <button onclick="setTimerDur(30)" id="tbtn-30" class="text-xs px-2.5 py-1 rounded-full border border-slate-200 bg-white font-medium hover:border-blue-400 transition">30s</button>
+    <button onclick="setTimerDur(45)" id="tbtn-45" class="text-xs px-2.5 py-1 rounded-full border border-slate-200 bg-white font-medium hover:border-blue-400 transition">45s</button>
+    <button onclick="setTimerDur(60)" id="tbtn-60" class="text-xs px-2.5 py-1 rounded-full border border-slate-200 bg-white font-medium hover:border-blue-400 transition">60s</button>
+  </div>
+
+  <!-- Question card -->
+  <div id="question-card" class="slide-up bg-white/90 rounded-2xl p-6 shadow-lg border border-white/60 mb-4">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex-1 min-w-0">
+        <div id="q-type-badge" class="tag mb-2" style="background:#e0f2fe;color:var(--primary)">Trắc nghiệm</div>
+        <div id="q-prompt" class="text-xl font-bold text-slate-800 leading-snug"></div>
+        <div id="q-sub" class="text-sm text-slate-400 mt-1"></div>
+      </div>
+      <button onclick="speakWord()" id="speak-btn" class="btn-press ml-3 p-2 rounded-full bg-slate-100 hover:bg-slate-200 transition flex-shrink-0">
+        <i data-lucide="volume-2" class="w-4 h-4 text-slate-500"></i>
+      </button>
+    </div>
+    <!-- Multiple choice -->
+    <div id="choices-area" class="grid grid-cols-1 gap-2.5 mt-4"></div>
+    <!-- Fill blank -->
+    <div id="fill-area" class="hidden mt-4">
+      <input id="fill-input" type="text" placeholder="Nhập câu trả lời..."
+        class="w-full border-2 border-slate-200 rounded-xl px-4 py-3 text-base font-medium transition focus:border-blue-400"
+        onkeydown="if(event.key==='Enter')checkFill()">
+      <button onclick="checkFill()" class="btn-press mt-3 w-full py-3 rounded-xl font-bold text-white transition hover:opacity-90"
+        style="background:var(--primary)">Kiểm tra ✓</button>
+      <button onclick="showHint()" id="hint-btn" class="mt-2 w-full py-2 rounded-xl font-medium text-slate-500 border border-slate-200 hover:bg-slate-50 transition text-sm">
+        💡 Gợi ý
+      </button>
+      <div id="hint-text" class="hidden mt-2 text-sm text-amber-600 bg-amber-50 px-3 py-2 rounded-lg"></div>
+    </div>
+  </div>
+
+  <!-- Feedback + Deep Dive -->
+  <div id="feedback-area" class="hidden deep-dive bg-white/90 rounded-2xl p-5 shadow-lg border border-white/60">
+    <div id="feedback-header" class="flex items-center gap-2 mb-3 text-lg font-bold flex-wrap"></div>
+    <div id="deep-dive-content" class="space-y-3 text-sm">
+      <div class="flex flex-wrap gap-1.5 items-center">
+        <span class="tag" style="background:#f0fdf4;color:#15803d" id="dd-pos"></span>
+        <span class="font-mono text-slate-500 text-xs" id="dd-ipa"></span>
+      </div>
+      <div><span class="font-semibold text-slate-600">📖 Định nghĩa:</span> <span id="dd-en-def" class="text-slate-700"></span></div>
+      <div><span class="font-semibold text-slate-600">🇻🇳 Nghĩa:</span> <span id="dd-vi" class="text-slate-700"></span></div>
+      <div id="dd-example-wrap"><span class="font-semibold text-slate-600">💬 Ví dụ:</span> <span id="dd-example" class="italic text-slate-700"></span> <span id="dd-example-vi" class="text-slate-400 text-xs"></span></div>
+      <div id="dd-collocations-wrap" class="hidden"><span class="font-semibold text-slate-600">🔗 Collocations:</span><div id="dd-collocations" class="mt-1 flex flex-wrap gap-1.5"></div></div>
+      <div id="dd-synonyms-wrap" class="hidden"><span class="font-semibold text-slate-600">✅ Đồng nghĩa:</span><span id="dd-synonyms" class="text-slate-700"></span></div>
+      <div id="dd-antonyms-wrap" class="hidden"><span class="font-semibold text-slate-600">❌ Trái nghĩa:</span><span id="dd-antonyms" class="text-slate-700"></span></div>
+      <div id="dd-family-wrap" class="hidden"><span class="font-semibold text-slate-600">👪 Word Family:</span><span id="dd-family" class="text-slate-700"></span></div>
+    </div>
+    <button id="next-btn" onclick="nextQuestion()" class="btn-press mt-5 w-full py-3 rounded-xl font-bold text-white transition hover:opacity-90"
+      style="background:var(--primary)">Câu tiếp theo →</button>
+  </div>
+</div>
+
+<!-- RESULT PAGE -->
+<div id="result-page" class="hidden max-w-2xl mx-auto px-4 py-8 fade-in">
+  <!-- Standard result header -->
+  <div class="text-center mb-6">
+    <div class="text-6xl mb-3" id="result-emoji">🎉</div>
+    <h2 class="text-3xl font-black text-slate-800 mb-1">Hoàn thành!</h2>
+    <p class="text-slate-500" id="result-msg"></p>
+  </div>
+
+  <!-- Score strip -->
+  <div class="bg-white/80 rounded-2xl p-5 shadow-md mb-4 grid grid-cols-3 gap-4 text-center">
+    <div><div class="text-3xl font-black" style="color:var(--primary)" id="res-score">0</div><div class="text-xs text-slate-400 mt-1">Điểm</div></div>
+    <div><div class="text-3xl font-black text-emerald-500" id="res-correct">0</div><div class="text-xs text-slate-400 mt-1">Đúng</div></div>
+    <div><div class="text-3xl font-black text-rose-400" id="res-wrong">0</div><div class="text-xs text-slate-400 mt-1">Sai</div></div>
+  </div>
+
+  <!-- Part 3 extra: combo stats -->
+  <div id="res-combo-block" class="hidden bg-orange-50 rounded-2xl p-4 shadow-sm mb-4 border border-orange-100">
+    <div class="font-bold text-orange-700 mb-2">🔥 Combo tốt nhất</div>
+    <div class="flex gap-4 text-center">
+      <div class="flex-1"><div class="text-2xl font-black text-orange-500" id="res-best-combo">0</div><div class="text-xs text-slate-400">Combo dài nhất</div></div>
+      <div class="flex-1"><div class="text-2xl font-black text-orange-500" id="res-combo-bonus">0</div><div class="text-xs text-slate-400">Điểm combo</div></div>
+    </div>
+  </div>
+
+  <!-- Part 4 dashboard: accuracy + word review list -->
+  <div id="res-dashboard" class="hidden space-y-4 mb-4">
+    <!-- Accuracy ring -->
+    <div class="bg-white/80 rounded-2xl p-5 shadow-md">
+      <div class="font-bold text-slate-700 mb-3">📊 Thống kê chi tiết</div>
+      <div class="flex items-center gap-5">
+        <div class="relative w-24 h-24 flex-shrink-0">
+          <svg viewBox="0 0 36 36" class="w-24 h-24 -rotate-90">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#10b981" stroke-width="3"
+              stroke-dasharray="100" stroke-dashoffset="0" stroke-linecap="round"
+              id="accuracy-ring" style="transition:stroke-dashoffset 1s ease"/>
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span class="text-xl font-black text-slate-700" id="res-pct">0%</span>
+          </div>
+        </div>
+        <div class="flex-1 space-y-2">
+          <div class="flex justify-between text-sm"><span class="text-slate-500">Tổng câu</span><span class="font-bold" id="res-total-q">0</span></div>
+          <div class="flex justify-between text-sm"><span class="text-emerald-600">✅ Đúng</span><span class="font-bold text-emerald-600" id="res-correct2">0</span></div>
+          <div class="flex justify-between text-sm"><span class="text-rose-500">❌ Sai</span><span class="font-bold text-rose-500" id="res-wrong2">0</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- Wrong words list -->
+    <div id="res-review-block" class="hidden bg-rose-50 rounded-2xl p-5 shadow-sm border border-rose-100">
+      <div class="font-bold text-rose-700 mb-3">📝 Từ cần ôn lại (<span id="res-review-count">0</span> từ)</div>
+      <div id="res-review-list" class="space-y-2"></div>
+    </div>
+    <!-- Perfect notice -->
+    <div id="res-perfect" class="hidden bg-emerald-50 rounded-2xl p-4 text-center border border-emerald-100">
+      <div class="text-2xl mb-1">🏆</div>
+      <div class="font-bold text-emerald-700">Hoàn hảo! Bạn đúng tất cả các từ!</div>
+    </div>
+  </div>
+
+  <div class="flex gap-3 justify-center flex-wrap">
+    <button onclick="retryGame()" class="btn-press px-6 py-3 rounded-xl font-bold text-white transition hover:opacity-90" style="background:var(--primary)">🔁 Chơi lại</button>
+    <button onclick="showHome()" class="btn-press px-6 py-3 rounded-xl font-bold text-slate-600 bg-white shadow border border-slate-200 hover:bg-slate-50 transition">🏠 Trang chủ</button>
+  </div>
+</div>
+
+<!-- VOCAB LIST PAGE -->
+<div id="vocab-list-page" class="max-w-3xl mx-auto px-4 py-6">
+  <div class="flex items-center gap-3 mb-5 fade-in">
+    <h2 class="text-2xl font-black text-slate-800 flex-1">📚 Danh sách từ vựng</h2>
+    <div class="relative">
+      <input id="search-input" type="text" placeholder="🔍 Tìm từ..." oninput="filterVocab()"
+        class="border-2 border-slate-200 rounded-xl pl-3 pr-3 py-2 text-sm w-44 focus:border-blue-400 transition bg-white/80">
+    </div>
+  </div>
+  <div id="vocab-list-container" class="space-y-2"></div>
+</div>
+
+<script>
+// ===== VOCAB DATABASE – ĐẦY ĐỦ TẤT CẢ TỪ VỰNG =====
+const VOCAB = [
+  // ── 1. PLACE (core) ──────────────────────────────────────────────────────
+  {en:"lively",vi:"sôi động",ipa:"/ˈlaɪvli/",pos:"adj",
+   enDef:"full of life and energy; active and outgoing",
+   collocations:["lively atmosphere","lively discussion","lively city"],
+   collocationVi:["không khí sôi động","cuộc thảo luận sôi nổi","thành phố năng động"],
+   synonyms:[{w:"vibrant",v:"năng động"},{w:"energetic",v:"đầy năng lượng"}],
+   antonyms:[{w:"dull",v:"tẻ nhạt"},{w:"quiet",v:"yên tĩnh"}],
+   wordFamily:[{w:"liven (v)",v:"làm cho sôi động"},{w:"liveliness (n)",v:"sự sôi động"}],
+   example:"The area around the building is always lively at night.",
+   exampleVi:"Khu vực xung quanh tòa nhà luôn sôi động vào ban đêm.",usage:"Used to describe a place or atmosphere that is energetic"},
+  {en:"sophisticated",vi:"tinh tế, sang trọng",ipa:"/səˈfɪstɪkeɪtɪd/",pos:"adj",
+   enDef:"having a refined knowledge of the world; elegantly complex",
+   collocations:["sophisticated taste","sophisticated design","sophisticated atmosphere"],
+   collocationVi:["gu thẩm mỹ tinh tế","thiết kế sang trọng","không khí tinh tế"],
+   synonyms:[{w:"refined",v:"tinh tế"},{w:"elegant",v:"thanh lịch"}],
+   antonyms:[{w:"unsophisticated",v:"thô sơ"},{w:"simple",v:"đơn giản"}],
+   wordFamily:[{w:"sophistication (n)",v:"sự tinh tế"},{w:"sophisticate (v)",v:"làm phức tạp"}],
+   example:"The restaurant had a sophisticated atmosphere.",
+   exampleVi:"Nhà hàng có bầu không khí tinh tế, sang trọng.",usage:"Used to describe things or people of high culture and taste"},
+  {en:"shopping mall",vi:"trung tâm mua sắm",ipa:"/ˈʃɒpɪŋ mɔːl/",pos:"n",
+   enDef:"a large enclosed area containing many shops, restaurants and businesses",
+   collocations:["visit a shopping mall","modern shopping mall","indoor shopping mall"],
+   collocationVi:["thăm trung tâm mua sắm","trung tâm thương mại hiện đại","trung tâm mua sắm trong nhà"],
+   synonyms:[{w:"shopping center",v:"khu mua sắm"},{w:"retail complex",v:"khu bán lẻ"}],
+   antonyms:[{w:"market",v:"chợ"},{w:"bazaar",v:"chợ ngoài trời"}],
+   wordFamily:[{w:"mall (n)",v:"trung tâm thương mại"},{w:"shopper (n)",v:"người mua sắm"}],
+   example:"There is a large shopping mall inside the building.",
+   exampleVi:"Có một trung tâm mua sắm lớn bên trong tòa nhà.",usage:"Refers to large retail spaces"},
+  {en:"office space",vi:"không gian văn phòng",ipa:"/ˈɒfɪs speɪs/",pos:"n",
+   enDef:"an area used for business or professional work",
+   collocations:["rent office space","modern office space","open-plan office space"],
+   collocationVi:["thuê không gian văn phòng","không gian văn phòng hiện đại","văn phòng mở"],
+   synonyms:[{w:"workspace",v:"nơi làm việc"},{w:"business premises",v:"cơ sở kinh doanh"}],
+   antonyms:[{w:"residential space",v:"không gian dân cư"}],
+   wordFamily:[{w:"office (n)",v:"văn phòng"},{w:"space (n)",v:"không gian"}],
+   example:"Many companies rent office space there.",
+   exampleVi:"Nhiều công ty thuê không gian văn phòng ở đó.",usage:"Common in business and real estate contexts"},
+  {en:"luxury hotel",vi:"khách sạn cao cấp",ipa:"/ˈlʌkʃəri həʊˈtel/",pos:"n",
+   enDef:"a very comfortable, expensive hotel with high-quality services",
+   collocations:["stay at a luxury hotel","5-star luxury hotel","luxury hotel chain"],
+   collocationVi:["ở khách sạn cao cấp","khách sạn 5 sao","chuỗi khách sạn cao cấp"],
+   synonyms:[{w:"five-star hotel",v:"khách sạn 5 sao"},{w:"upscale hotel",v:"khách sạn hạng sang"}],
+   antonyms:[{w:"budget hotel",v:"khách sạn giá rẻ"},{w:"hostel",v:"nhà trọ"}],
+   wordFamily:[{w:"luxury (n)",v:"sự sang trọng"},{w:"luxurious (adj)",v:"xa xỉ, sang trọng"}],
+   example:"The building includes a luxury hotel on the upper floors.",
+   exampleVi:"Tòa nhà bao gồm một khách sạn cao cấp ở các tầng trên.",usage:"Used in hospitality and travel contexts"},
+  {en:"observation deck",vi:"đài quan sát",ipa:"/ˌɒbzəˈveɪʃn dek/",pos:"n",
+   enDef:"a platform at the top of a tall building where people can look at the view",
+   collocations:["visit the observation deck","from the observation deck","outdoor observation deck"],
+   collocationVi:["thăm đài quan sát","từ đài quan sát","đài quan sát ngoài trời"],
+   synonyms:[{w:"viewing platform",v:"sân thượng quan sát"},{w:"lookout point",v:"điểm ngắm cảnh"}],
+   antonyms:[],
+   wordFamily:[{w:"observe (v)",v:"quan sát"},{w:"observer (n)",v:"người quan sát"}],
+   example:"The observation deck offers a stunning view of the city.",
+   exampleVi:"Đài quan sát mang lại tầm nhìn tuyệt đẹp về thành phố.",usage:"Specific architectural feature on tall buildings"},
+  {en:"panoramic view",vi:"tầm nhìn toàn cảnh",ipa:"/ˌpænəˈræmɪk vjuː/",pos:"n",
+   enDef:"an unobstructed and wide view of an extensive area",
+   collocations:["enjoy a panoramic view","offer a panoramic view","panoramic view of the city"],
+   collocationVi:["thưởng thức tầm nhìn toàn cảnh","mang lại tầm nhìn toàn cảnh","tầm nhìn toàn cảnh thành phố"],
+   synonyms:[{w:"sweeping view",v:"tầm nhìn rộng lớn"},{w:"bird's-eye view",v:"tầm nhìn từ trên cao"}],
+   antonyms:[{w:"limited view",v:"tầm nhìn hạn chế"}],
+   wordFamily:[{w:"panorama (n)",v:"toàn cảnh"},{w:"panoramically (adv)",v:"một cách toàn cảnh"}],
+   example:"I enjoyed the panoramic view from the top floor.",
+   exampleVi:"Tôi thưởng thức tầm nhìn toàn cảnh từ tầng trên cùng.",usage:"Used to describe wide, unobstructed views"},
+  {en:"polished",vi:"trau chuốt, hiện đại",ipa:"/ˈpɒlɪʃt/",pos:"adj",
+   enDef:"refined and accomplished in a smooth, professional way",
+   collocations:["polished design","polished presentation","polished look"],
+   collocationVi:["thiết kế trau chuốt","bài thuyết trình trau chuốt","vẻ ngoài bóng bẩy"],
+   synonyms:[{w:"refined",v:"tinh tế"},{w:"sleek",v:"bóng bẩy"}],
+   antonyms:[{w:"rough",v:"thô ráp"},{w:"unrefined",v:"chưa được trau chuốt"}],
+   wordFamily:[{w:"polish (v)",v:"đánh bóng, trau chuốt"},{w:"polish (n)",v:"sự bóng bẩy"}],
+   example:"The interior design looks very polished.",
+   exampleVi:"Thiết kế nội thất trông rất trau chuốt.",usage:"Describes something perfectly finished and refined"},
+  {en:"cosmopolitan",vi:"mang tính quốc tế",ipa:"/ˌkɒzməˈpɒlɪtən/",pos:"adj",
+   enDef:"familiar with and at ease in many countries; including people from many different countries",
+   collocations:["cosmopolitan city","cosmopolitan vibe","cosmopolitan atmosphere"],
+   collocationVi:["thành phố quốc tế","không khí quốc tế","bầu không khí đa quốc gia"],
+   synonyms:[{w:"international",v:"quốc tế"},{w:"multicultural",v:"đa văn hóa"}],
+   antonyms:[{w:"provincial",v:"tỉnh lẻ"},{w:"parochial",v:"hẹp hòi"}],
+   wordFamily:[{w:"cosmopolitanism (n)",v:"tính quốc tế"}],
+   example:"The building gives off a cosmopolitan vibe.",
+   exampleVi:"Tòa nhà toát lên bầu không khí mang tính quốc tế.",usage:"Typically used for cities or places with diverse international influences"},
+  {en:"vibe",vi:"cảm giác, không khí",ipa:"/vaɪb/",pos:"n",
+   enDef:"a feeling or atmosphere associated with a particular place or experience",
+   collocations:["relaxing vibe","positive vibe","good vibe"],
+   collocationVi:["cảm giác thư giãn","bầu không khí tích cực","cảm giác tốt"],
+   synonyms:[{w:"atmosphere",v:"bầu không khí"},{w:"ambiance",v:"không gian"}],
+   antonyms:[{w:"bad energy",v:"năng lượng tiêu cực"}],
+   wordFamily:[{w:"vibes (n pl)",v:"cảm xúc/không khí"}],
+   example:"The place has a relaxing vibe.",
+   exampleVi:"Nơi này có không khí thư giãn.",usage:"Informal but natural in IELTS speaking"},
+  {en:"sunset",vi:"hoàng hôn",ipa:"/ˈsʌnset/",pos:"n",
+   enDef:"the time in the evening when the sun disappears below the horizon",
+   collocations:["watch the sunset","beautiful sunset","sunset view"],
+   collocationVi:["ngắm hoàng hôn","hoàng hôn đẹp","cảnh hoàng hôn"],
+   synonyms:[{w:"dusk",v:"lúc hoàng hôn"},{w:"twilight",v:"ánh chạng vạng"}],
+   antonyms:[{w:"sunrise",v:"bình minh"},{w:"dawn",v:"lúc rạng đông"}],
+   wordFamily:[{w:"sun (n)",v:"mặt trời"},{w:"set (v)",v:"lặn"}],
+   example:"We watched the sunset from the rooftop.",
+   exampleVi:"Chúng tôi ngắm hoàng hôn từ sân thượng.",usage:"Common in place descriptions for atmosphere"},
+  {en:"city lights",vi:"ánh đèn thành phố",ipa:"/ˈsɪti laɪts/",pos:"n",
+   enDef:"the illumination from buildings and streets visible at night in a city",
+   collocations:["glittering city lights","city lights at night","views of the city lights"],
+   collocationVi:["ánh đèn lấp lánh","ánh đèn đêm","tầm nhìn ánh đèn"],
+   synonyms:[{w:"nightscape",v:"cảnh đêm"},{w:"urban illumination",v:"ánh sáng đô thị"}],
+   antonyms:[],
+   wordFamily:[{w:"cityscape (n)",v:"cảnh thành phố"}],
+   example:"The city lights looked beautiful at night.",
+   exampleVi:"Ánh đèn thành phố trông rất đẹp vào ban đêm.",usage:"Evocative phrase for describing cities at night"},
+  {en:"gradually",vi:"dần dần",ipa:"/ˈɡrædʒuəli/",pos:"adv",
+   enDef:"slowly, over a period of time; not suddenly",
+   collocations:["gradually change","gradually improve","gradually increase"],
+   collocationVi:["dần dần thay đổi","dần dần cải thiện","dần dần tăng lên"],
+   synonyms:[{w:"slowly",v:"chậm chạp"},{w:"progressively",v:"từng bước một"}],
+   antonyms:[{w:"suddenly",v:"đột ngột"},{w:"abruptly",v:"đột ngột"}],
+   wordFamily:[{w:"gradual (adj)",v:"dần dần"},{w:"gradient (n)",v:"độ dốc"}],
+   example:"The sky gradually turned orange and pink.",
+   exampleVi:"Bầu trời dần dần chuyển sang màu cam và hồng.",usage:"Describes a slow, step-by-step change or process"},
+  {en:"impressive",vi:"ấn tượng",ipa:"/ɪmˈpresɪv/",pos:"adj",
+   enDef:"evoking admiration through size, quality, or skill; grand; imposing",
+   collocations:["impressive view","impressive achievement","truly impressive"],
+   collocationVi:["tầm nhìn ấn tượng","thành tích ấn tượng","thực sự ấn tượng"],
+   synonyms:[{w:"remarkable",v:"đáng chú ý"},{w:"striking",v:"nổi bật"}],
+   antonyms:[{w:"unimpressive",v:"không ấn tượng"},{w:"mediocre",v:"tầm thường"}],
+   wordFamily:[{w:"impress (v)",v:"gây ấn tượng"},{w:"impression (n)",v:"ấn tượng"}],
+   example:"The view was surprisingly impressive.",
+   exampleVi:"Tầm nhìn thật sự ấn tượng đến mức bất ngờ.",usage:"Expresses strong positive reaction to something"},
+  {en:"emotional connection",vi:"sự gắn kết cảm xúc",ipa:"/ɪˈməʊʃənl kəˈnekʃn/",pos:"n",
+   enDef:"a strong personal bond or attachment to a place, person or thing",
+   collocations:["feel an emotional connection","strong emotional connection","deep emotional connection"],
+   collocationVi:["cảm thấy gắn kết","sự gắn kết mạnh mẽ","sự gắn kết sâu sắc"],
+   synonyms:[{w:"personal attachment",v:"sự gắn bó cá nhân"},{w:"affinity",v:"sự gần gũi"}],
+   antonyms:[{w:"detachment",v:"sự tách biệt"}],
+   wordFamily:[{w:"emotion (n)",v:"cảm xúc"},{w:"connect (v)",v:"kết nối"}],
+   example:"I have a strong emotional connection with this place.",
+   exampleVi:"Tôi có sự gắn kết cảm xúc mạnh mẽ với nơi này.",usage:"Band 7+ phrase for personal experience topics"},
+  {en:"develop",vi:"phát triển",ipa:"/dɪˈveləp/",pos:"v",
+   enDef:"to grow or cause to grow and become more advanced or elaborate",
+   collocations:["develop rapidly","develop skills","develop a plan"],
+   collocationVi:["phát triển nhanh chóng","phát triển kỹ năng","phát triển kế hoạch"],
+   synonyms:[{w:"grow",v:"tăng trưởng"},{w:"expand",v:"mở rộng"}],
+   antonyms:[{w:"decline",v:"suy giảm"},{w:"deteriorate",v:"xuống cấp"}],
+   wordFamily:[{w:"development (n)",v:"sự phát triển"},{w:"developer (n)",v:"nhà phát triển"}],
+   example:"Hanoi has developed rapidly in recent years.",
+   exampleVi:"Hà Nội đã phát triển nhanh chóng trong những năm gần đây.",usage:"Neutral verb for positive growth"},
+  {en:"modernise",vi:"hiện đại hóa",ipa:"/ˈmɒdənaɪz/",pos:"v",
+   enDef:"to make something more modern or up-to-date",
+   collocations:["modernise infrastructure","modernise the economy","rapidly modernising"],
+   collocationVi:["hiện đại hóa cơ sở hạ tầng","hiện đại hóa kinh tế","hiện đại hóa nhanh chóng"],
+   synonyms:[{w:"update",v:"cập nhật"},{w:"renovate",v:"cải tạo"}],
+   antonyms:[{w:"preserve",v:"bảo tồn"},{w:"keep traditional",v:"giữ truyền thống"}],
+   wordFamily:[{w:"modern (adj)",v:"hiện đại"},{w:"modernisation (n)",v:"sự hiện đại hóa"}],
+   example:"The city is being modernised.",
+   exampleVi:"Thành phố đang được hiện đại hóa.",usage:"Often used in context of cities, systems or industries"},
+  {en:"admiration",vi:"sự ngưỡng mộ",ipa:"/ˌædməˈreɪʃn/",pos:"n",
+   enDef:"respect and warm approval for someone or something",
+   collocations:["feel admiration","express admiration","a sense of admiration"],
+   collocationVi:["cảm thấy ngưỡng mộ","bày tỏ sự ngưỡng mộ","cảm giác ngưỡng mộ"],
+   synonyms:[{w:"respect",v:"sự tôn trọng"},{w:"awe",v:"sự kính sợ"}],
+   antonyms:[{w:"contempt",v:"sự khinh thường"},{w:"disdain",v:"sự coi thường"}],
+   wordFamily:[{w:"admire (v)",v:"ngưỡng mộ"},{w:"admirable (adj)",v:"đáng ngưỡng mộ"}],
+   example:"I feel a sense of admiration for this building.",
+   exampleVi:"Tôi cảm thấy một sự ngưỡng mộ nhất định với tòa nhà này.",usage:"Expresses positive emotional response toward something impressive"},
+  {en:"nostalgia",vi:"nỗi hoài niệm",ipa:"/nɒˈstældʒə/",pos:"n",
+   enDef:"a sentimental longing or wistful affection for the past",
+   collocations:["feel nostalgia","a sense of nostalgia","wave of nostalgia"],
+   collocationVi:["cảm thấy hoài niệm","cảm giác nhớ nhung","cơn sóng hoài niệm"],
+   synonyms:[{w:"wistfulness",v:"nỗi tiếc nuối"},{w:"longing",v:"sự khao khát"}],
+   antonyms:[{w:"anticipation",v:"sự mong đợi"},{w:"excitement",v:"sự phấn khích"}],
+   wordFamily:[{w:"nostalgic (adj)",v:"đầy hoài niệm"},{w:"nostalgically (adv)",v:"một cách đầy lưu luyến"}],
+   example:"The place brings back a lot of nostalgia.",
+   exampleVi:"Nơi này gợi lại nhiều nỗi hoài niệm.",usage:"Used when something reminds you of the past in a bittersweet way"},
+  {en:"contrast",vi:"sự tương phản",ipa:"/ˈkɒntrɑːst/",pos:"n",
+   enDef:"the state of being strikingly different from something else in juxtaposition",
+   collocations:["sharp contrast","in contrast to","create a contrast"],
+   collocationVi:["sự tương phản rõ rệt","trái ngược với","tạo ra sự tương phản"],
+   synonyms:[{w:"difference",v:"sự khác biệt"},{w:"disparity",v:"sự chênh lệch"}],
+   antonyms:[{w:"similarity",v:"sự tương đồng"},{w:"resemblance",v:"sự giống nhau"}],
+   wordFamily:[{w:"contrast (v)",v:"tương phản"},{w:"contrasting (adj)",v:"tương phản nhau"}],
+   example:"It shows the contrast between old and new Hanoi.",
+   exampleVi:"Nó thể hiện sự tương phản giữa Hà Nội cũ và mới.",usage:"Used to highlight differences between two things"},
+  {en:"start to come on",vi:"(đèn) bắt đầu bật lên",ipa:"/stɑːrt tə kʌm ɒn/",pos:"vp",
+   enDef:"(of lights) to begin switching on, gradually illuminating an area",
+   collocations:["lights start to come on","city lights start to come on"],
+   collocationVi:["đèn bắt đầu bật lên","đèn thành phố bắt đầu sáng lên"],
+   synonyms:[{w:"switch on",v:"bật lên"},{w:"light up",v:"sáng lên"}],
+   antonyms:[{w:"go off",v:"tắt đi"}],
+   wordFamily:[],
+   example:"The city lights started to come on as it got dark.",
+   exampleVi:"Đèn thành phố bắt đầu bật lên khi trời tối.",usage:"Vivid, descriptive phrase for evening city scenes"},
+
+  // ── 2. ADVANCED ADJECTIVES ────────────────────────────────────────────────
+  {en:"rustic",vi:"mộc mạc",ipa:"/ˈrʌstɪk/",pos:"adj",
+   enDef:"having a simple, charming quality associated with the countryside",
+   collocations:["rustic charm","rustic decor","rustic setting"],
+   collocationVi:["vẻ mộc mạc","trang trí mộc mạc","không gian mộc mạc"],
+   synonyms:[{w:"quaint",v:"duyên dáng cổ kính"},{w:"rural",v:"nông thôn"}],
+   antonyms:[{w:"modern",v:"hiện đại"},{w:"urban",v:"đô thị"}],
+   wordFamily:[{w:"rusticity (n)",v:"tính mộc mạc"}],
+   example:"The house has a rustic charm.",
+   exampleVi:"Ngôi nhà có vẻ đẹp mộc mạc.",usage:"Often used positively to describe countryside aesthetics"},
+  {en:"old-fashioned",vi:"lỗi thời",ipa:"/ˌəʊld ˈfæʃnd/",pos:"adj",
+   enDef:"no longer modern; belonging to or typical of an earlier time",
+   collocations:["old-fashioned style","old-fashioned values","feel old-fashioned"],
+   collocationVi:["phong cách cũ","giá trị xưa cũ","cảm giác lỗi thời"],
+   synonyms:[{w:"outdated",v:"lỗi thời"},{w:"traditional",v:"truyền thống"}],
+   antonyms:[{w:"modern",v:"hiện đại"},{w:"contemporary",v:"đương đại"}],
+   wordFamily:[{w:"fashion (n)",v:"thời trang/xu hướng"}],
+   example:"The place feels old-fashioned.",
+   exampleVi:"Nơi này có cảm giác lỗi thời.",usage:"Can be neutral or negative depending on context"},
+  {en:"upscale",vi:"cao cấp",ipa:"/ˈʌpskeɪl/",pos:"adj",
+   enDef:"relatively expensive and of high quality; catering to affluent people",
+   collocations:["upscale area","upscale restaurant","upscale neighbourhood"],
+   collocationVi:["khu vực cao cấp","nhà hàng cao cấp","khu phố thượng lưu"],
+   synonyms:[{w:"high-end",v:"hạng sang"},{w:"exclusive",v:"độc quyền"}],
+   antonyms:[{w:"budget",v:"giá rẻ"},{w:"downmarket",v:"bình dân"}],
+   wordFamily:[{w:"upmarket (adj)",v:"cao cấp (BrE)"}],
+   example:"It is located in an upscale area.",
+   exampleVi:"Nó nằm ở một khu vực cao cấp.",usage:"Common in travel and real estate descriptions"},
+  {en:"captivating",vi:"cuốn hút",ipa:"/ˈkæptɪveɪtɪŋ/",pos:"adj",
+   enDef:"capable of attracting and holding interest; charming",
+   collocations:["captivating view","captivating story","truly captivating"],
+   collocationVi:["tầm nhìn cuốn hút","câu chuyện hấp dẫn","thực sự cuốn hút"],
+   synonyms:[{w:"fascinating",v:"hấp dẫn"},{w:"enchanting",v:"mê hoặc"}],
+   antonyms:[{w:"boring",v:"nhàm chán"},{w:"dull",v:"tẻ nhạt"}],
+   wordFamily:[{w:"captivate (v)",v:"cuốn hút"},{w:"captivation (n)",v:"sự hấp dẫn"}],
+   example:"I was captivated by the view.",
+   exampleVi:"Tôi bị mê hoặc bởi khung cảnh đó.",usage:"Stronger than 'interesting'; implies you cannot look away"},
+  {en:"unforgettable",vi:"khó quên",ipa:"/ˌʌnfəˈɡetəbl/",pos:"adj",
+   enDef:"so memorable or remarkable as to be impossible to forget",
+   collocations:["unforgettable experience","truly unforgettable","unforgettable memory"],
+   collocationVi:["trải nghiệm khó quên","thực sự khó quên","ký ức không thể nào quên"],
+   synonyms:[{w:"memorable",v:"đáng nhớ"},{w:"remarkable",v:"đáng chú ý"}],
+   antonyms:[{w:"forgettable",v:"dễ quên"},{w:"ordinary",v:"bình thường"}],
+   wordFamily:[{w:"forget (v)",v:"quên"},{w:"memory (n)",v:"ký ức"}],
+   example:"It was an unforgettable experience.",
+   exampleVi:"Đó là một trải nghiệm khó quên.",usage:"Emphatic adjective for exceptional experiences"},
+
+  // ── 3. EMOTIONAL CONNECTION ───────────────────────────────────────────────
+  {en:"sense of warmth",vi:"cảm giác ấm áp",ipa:"/sens əv wɔːmθ/",pos:"n",
+   enDef:"a comforting and friendly feeling associated with a place or person",
+   collocations:["feel a sense of warmth","give a sense of warmth","sense of warmth and belonging"],
+   collocationVi:["cảm nhận sự ấm áp","mang lại cảm giác ấm áp","sự ấm áp và thuộc về"],
+   synonyms:[{w:"cosiness",v:"sự ấm cúng"},{w:"comfort",v:"sự thoải mái"}],
+   antonyms:[{w:"coldness",v:"sự lạnh lùng"},{w:"hostility",v:"sự thù địch"}],
+   wordFamily:[{w:"warm (adj)",v:"ấm áp"},{w:"warmly (adv)",v:"một cách ấm áp"}],
+   example:"I feel a sense of warmth here.",
+   exampleVi:"Tôi cảm thấy một sự ấm áp nơi đây.",usage:"Useful for describing welcoming places"},
+  {en:"remind sb of",vi:"gợi nhớ",ipa:"/rɪˈmaɪnd/",pos:"v",
+   enDef:"to cause someone to remember or think of something",
+   collocations:["remind me of childhood","remind me of home","remind me of the past"],
+   collocationVi:["gợi nhớ tuổi thơ","gợi nhớ ngôi nhà","gợi nhớ quá khứ"],
+   synonyms:[{w:"evoke",v:"gợi lên"},{w:"bring back memories",v:"gợi lại ký ức"}],
+   antonyms:[{w:"help forget",v:"giúp quên đi"}],
+   wordFamily:[{w:"reminder (n)",v:"lời nhắc nhở"},{w:"memory (n)",v:"ký ức"}],
+   example:"It reminds me of my childhood.",
+   exampleVi:"Nó gợi nhớ lại tuổi thơ của tôi.",usage:"Very natural in IELTS speaking part 2"},
+
+  // ── 4. DEVELOPMENT & CULTURE ─────────────────────────────────────────────
+  {en:"cultural significance",vi:"ý nghĩa văn hoá",ipa:"/ˈkʌltʃərəl sɪɡˈnɪfɪkəns/",pos:"n",
+   enDef:"the importance or meaning that something holds within a particular culture",
+   collocations:["have cultural significance","great cultural significance","cultural significance of a building"],
+   collocationVi:["có ý nghĩa văn hóa","tầm quan trọng văn hóa lớn","ý nghĩa văn hóa của công trình"],
+   synonyms:[{w:"historical importance",v:"tầm quan trọng lịch sử"},{w:"heritage value",v:"giá trị di sản"}],
+   antonyms:[{w:"insignificance",v:"sự không quan trọng"}],
+   wordFamily:[{w:"culture (n)",v:"văn hóa"},{w:"significant (adj)",v:"quan trọng"}],
+   example:"The building has great cultural significance.",
+   exampleVi:"Tòa nhà có ý nghĩa văn hóa rất lớn.",usage:"Band 7+ academic phrase"},
+  {en:"international side",vi:"khía cạnh quốc tế",ipa:"/ˌɪntəˈnæʃənl saɪd/",pos:"n",
+   enDef:"the global or internationally-facing aspect of a place or city",
+   collocations:["show the international side","international side of Hanoi","city's international side"],
+   collocationVi:["thể hiện khía cạnh quốc tế","khía cạnh quốc tế của Hà Nội","bộ mặt quốc tế của thành phố"],
+   synonyms:[{w:"global character",v:"đặc điểm toàn cầu"}],
+   antonyms:[{w:"local identity",v:"bản sắc địa phương"}],
+   wordFamily:[{w:"international (adj)",v:"quốc tế"},{w:"globally (adv)",v:"toàn cầu"}],
+   example:"It shows the international side of Hanoi.",
+   exampleVi:"Nó thể hiện khía cạnh quốc tế của Hà Nội.",usage:"Good for contrasting modern vs traditional Hanoi"},
+
+  // ── 5. SPEAKING FILLERS (Band 7+) ─────────────────────────────────────────
+  {en:"what I mean is that",vi:"ý tôi là",ipa:"/wɒt aɪ miːn ɪz ðæt/",pos:"phrase",
+   enDef:"a clarifying expression used to explain or elaborate on what was just said",
+   collocations:["what I mean is that it feels modern","what I mean is that I prefer it"],
+   collocationVi:["ý tôi là nó cảm thấy hiện đại","ý tôi là tôi thích nó hơn"],
+   synonyms:[{w:"in other words",v:"nói cách khác"},{w:"to be more precise",v:"nói chính xác hơn"}],
+   antonyms:[],
+   wordFamily:[],
+   example:"What I mean is that it feels very modern.",
+   exampleVi:"Ý tôi là nó cảm thấy rất hiện đại.",usage:"Speaking filler for Band 7+; shows fluency"},
+  {en:"once the novelty wears off",vi:"khi sự mới mẻ hết",ipa:"/wʌns ðə ˈnɒvəlti weəz ɒf/",pos:"phrase",
+   enDef:"after the initial excitement or freshness of something has faded",
+   collocations:["once the novelty wears off it gets boring","once the novelty wears off you notice problems"],
+   collocationVi:["khi sự mới mẻ hết thì trở nên nhàm","khi sự mới mẻ hết bạn thấy vấn đề"],
+   synonyms:[{w:"after the initial excitement fades",v:"sau khi sự hứng khởi ban đầu phai đi"}],
+   antonyms:[],
+   wordFamily:[{w:"novel (adj)",v:"mới lạ"},{w:"novelty (n)",v:"sự mới lạ"}],
+   example:"Once the novelty wears off, it gets boring.",
+   exampleVi:"Khi sự mới mẻ hết, nó trở nên nhàm chán.",usage:"Advanced idiom; very impressive in IELTS speaking"},
+  {en:"in the middle of nowhere",vi:"nơi hẻo lánh",ipa:"/ɪn ðə ˈmɪdl əv ˈnəʊweə/",pos:"idiom",
+   enDef:"far from any town or city; in a very remote location",
+   collocations:["located in the middle of nowhere","feel like the middle of nowhere"],
+   collocationVi:["nằm ở nơi hẻo lánh","cảm giác như ở nơi hẻo lánh"],
+   synonyms:[{w:"remote area",v:"khu vực hẻo lánh"},{w:"off the beaten track",v:"xa khu dân cư"}],
+   antonyms:[{w:"city centre",v:"trung tâm thành phố"}],
+   wordFamily:[],
+   example:"The house is in the middle of nowhere.",
+   exampleVi:"Ngôi nhà nằm ở nơi hẻo lánh.",usage:"Idiomatic; great for countryside descriptions"},
+  {en:"take a break from",vi:"nghỉ ngơi khỏi",ipa:"/teɪk ə breɪk frɒm/",pos:"phrase",
+   enDef:"to stop doing something temporarily for rest or relaxation",
+   collocations:["take a break from city life","take a break from work","take a break from stress"],
+   collocationVi:["nghỉ khỏi cuộc sống thành phố","nghỉ khỏi công việc","nghỉ ngơi thoát khỏi áp lực"],
+   synonyms:[{w:"escape from",v:"thoát khỏi"},{w:"get away from",v:"lánh xa"}],
+   antonyms:[{w:"immerse yourself in",v:"đắm mình vào"}],
+   wordFamily:[{w:"break (n)",v:"kỳ nghỉ"},{w:"rest (v)",v:"nghỉ ngơi"}],
+   example:"It is a good place to take a break from city life.",
+   exampleVi:"Đây là nơi tốt để nghỉ ngơi khỏi cuộc sống thành phố.",usage:"Natural and common in speaking"},
+
+  // ── 6. ARCHITECTURE & DESIGN ─────────────────────────────────────────────
+  {en:"architectural design",vi:"thiết kế kiến trúc",ipa:"/ˌɑːkɪˈtektʃərəl dɪˈzaɪn/",pos:"n",
+   enDef:"the art and science of designing and creating buildings",
+   collocations:["unique architectural design","impressive architectural design","modern architectural design"],
+   collocationVi:["thiết kế kiến trúc độc đáo","thiết kế kiến trúc ấn tượng","thiết kế kiến trúc hiện đại"],
+   synonyms:[{w:"building design",v:"thiết kế công trình"},{w:"structural design",v:"thiết kế kết cấu"}],
+   antonyms:[],
+   wordFamily:[{w:"architect (n)",v:"kiến trúc sư"},{w:"architecture (n)",v:"kiến trúc"}],
+   example:"The architectural design is truly unique.",
+   exampleVi:"Thiết kế kiến trúc thật sự rất độc đáo.",usage:"Formal; used when describing buildings"},
+  {en:"state-of-the-art",vi:"hiện đại nhất",ipa:"/ˌsteɪt əv ði ˈɑːt/",pos:"adj",
+   enDef:"incorporating the latest and most advanced technology available",
+   collocations:["state-of-the-art technology","state-of-the-art facility","state-of-the-art equipment"],
+   collocationVi:["công nghệ hiện đại nhất","cơ sở hiện đại","thiết bị tiên tiến nhất"],
+   synonyms:[{w:"cutting-edge",v:"tiên tiến nhất"},{w:"advanced",v:"hiện đại"}],
+   antonyms:[{w:"outdated",v:"lỗi thời"},{w:"obsolete",v:"lạc hậu"}],
+   wordFamily:[{w:"art (n)",v:"nghệ thuật/kỹ thuật"},{w:"state (n)",v:"trạng thái"}],
+   example:"The building uses state-of-the-art technology.",
+   exampleVi:"Tòa nhà sử dụng công nghệ hiện đại nhất.",usage:"Used for technology, buildings, or facilities"},
+  {en:"well-designed",vi:"thiết kế tốt",ipa:"/ˌwel dɪˈzaɪnd/",pos:"adj",
+   enDef:"planned and made in a way that is attractive and functional",
+   collocations:["well-designed space","well-designed building","well-designed layout"],
+   collocationVi:["không gian được thiết kế tốt","tòa nhà được thiết kế tốt","bố cục được thiết kế tốt"],
+   synonyms:[{w:"thoughtfully designed",v:"được thiết kế cẩn thận"},{w:"functional",v:"thực dụng"}],
+   antonyms:[{w:"poorly designed",v:"thiết kế kém"}],
+   wordFamily:[{w:"design (n/v)",v:"thiết kế"},{w:"designer (n)",v:"nhà thiết kế"}],
+   example:"It is a well-designed urban space.",
+   exampleVi:"Đây là một không gian đô thị được thiết kế tốt.",usage:"Used in architecture and interior design"},
+  {en:"spacious",vi:"rộng rãi",ipa:"/ˈspeɪʃəs/",pos:"adj",
+   enDef:"having ample space; large and comfortable",
+   collocations:["spacious room","spacious interior","spacious layout"],
+   collocationVi:["căn phòng rộng rãi","nội thất rộng rãi","bố cục thoáng đãng"],
+   synonyms:[{w:"roomy",v:"thoáng"},{w:"expansive",v:"rộng lớn"}],
+   antonyms:[{w:"cramped",v:"chật chội"},{w:"confined",v:"bị giam hãm"}],
+   wordFamily:[{w:"space (n)",v:"không gian"},{w:"spaciously (adv)",v:"một cách rộng rãi"}],
+   example:"The mall is very spacious.",
+   exampleVi:"Trung tâm thương mại rất rộng rãi.",usage:"Describes physical space and comfort"},
+  {en:"layout",vi:"bố cục",ipa:"/ˈleɪaʊt/",pos:"n",
+   enDef:"the way in which something is arranged or laid out",
+   collocations:["open-plan layout","easy-to-navigate layout","floor layout"],
+   collocationVi:["bố cục không gian mở","bố cục dễ tìm đường","mặt bằng tầng"],
+   synonyms:[{w:"arrangement",v:"sự sắp xếp"},{w:"floor plan",v:"mặt bằng"}],
+   antonyms:[],
+   wordFamily:[{w:"lay out (v)",v:"bố trí"}],
+   example:"The layout is easy to navigate.",
+   exampleVi:"Bố cục rất dễ tìm đường.",usage:"Used in architecture, interior design, and everyday descriptions"},
+  {en:"high-rise building",vi:"tòa nhà cao tầng",ipa:"/ˈhaɪ raɪz ˈbɪldɪŋ/",pos:"n",
+   enDef:"a very tall building with many floors",
+   collocations:["modern high-rise building","high-rise building complex","tallest high-rise building"],
+   collocationVi:["tòa nhà cao tầng hiện đại","khu phức hợp cao tầng","tòa nhà cao tầng nhất"],
+   synonyms:[{w:"skyscraper",v:"tòa nhà chọc trời"},{w:"tower block",v:"khối tháp"}],
+   antonyms:[{w:"low-rise building",v:"tòa nhà thấp tầng"}],
+   wordFamily:[{w:"high (adj)",v:"cao"},{w:"rise (v)",v:"vươn lên"}],
+   example:"It is one of the tallest high-rise buildings in Hanoi.",
+   exampleVi:"Đây là một trong những tòa nhà cao tầng nhất ở Hà Nội.",usage:"Neutral noun for architecture descriptions"},
+
+  // ── 7. SHOPPING & CONSUMER EXPERIENCE ────────────────────────────────────
+  {en:"a wide range of",vi:"nhiều loại",ipa:"/ə waɪd reɪndʒ əv/",pos:"phrase",
+   enDef:"a large variety of different types or kinds",
+   collocations:["a wide range of products","a wide range of services","a wide range of choices"],
+   collocationVi:["nhiều loại sản phẩm","nhiều loại dịch vụ","nhiều lựa chọn"],
+   synonyms:[{w:"a variety of",v:"nhiều loại"},{w:"a diverse selection of",v:"nhiều lựa chọn đa dạng"}],
+   antonyms:[{w:"a limited selection of",v:"ít lựa chọn"}],
+   wordFamily:[{w:"range (n)",v:"phạm vi/dải"}],
+   example:"There is a wide range of products available.",
+   exampleVi:"Có rất nhiều loại sản phẩm.",usage:"Very common in IELTS writing and speaking"},
+  {en:"cater to",vi:"phục vụ, đáp ứng",ipa:"/ˈkeɪtə tuː/",pos:"v",
+   enDef:"to provide what is needed or wanted by a particular group",
+   collocations:["cater to different budgets","cater to all ages","cater to tourists"],
+   collocationVi:["đáp ứng các mức ngân sách","phục vụ mọi độ tuổi","phục vụ khách du lịch"],
+   synonyms:[{w:"serve",v:"phục vụ"},{w:"accommodate",v:"đáp ứng"}],
+   antonyms:[{w:"exclude",v:"loại trừ"},{w:"neglect",v:"bỏ qua"}],
+   wordFamily:[{w:"catering (n)",v:"dịch vụ ăn uống/phục vụ"}],
+   example:"The mall caters to different budgets.",
+   exampleVi:"Trung tâm thương mại phục vụ nhiều mức ngân sách khác nhau.",usage:"Formal and natural in service-industry contexts"},
+  {en:"attentive staff",vi:"nhân viên chu đáo",ipa:"/əˈtentɪv stɑːf/",pos:"n",
+   enDef:"employees who are very careful to notice and help customers",
+   collocations:["friendly and attentive staff","highly attentive staff","praised for attentive staff"],
+   collocationVi:["nhân viên thân thiện và chu đáo","nhân viên rất chu đáo","được khen vì nhân viên chu đáo"],
+   synonyms:[{w:"helpful staff",v:"nhân viên hữu ích"},{w:"courteous staff",v:"nhân viên lịch sự"}],
+   antonyms:[{w:"inattentive staff",v:"nhân viên thiếu chú tâm"}],
+   wordFamily:[{w:"attentive (adj)",v:"chu đáo"},{w:"attentiveness (n)",v:"sự chu đáo"}],
+   example:"The staff are very attentive.",
+   exampleVi:"Nhân viên rất chu đáo.",usage:"Useful for describing service quality"},
+  {en:"customer service",vi:"dịch vụ khách hàng",ipa:"/ˈkʌstəmə ˈsɜːvɪs/",pos:"n",
+   enDef:"the assistance and advice provided by a company to customers",
+   collocations:["excellent customer service","poor customer service","customer service team"],
+   collocationVi:["dịch vụ khách hàng tuyệt vời","dịch vụ khách hàng kém","đội ngũ chăm sóc khách hàng"],
+   synonyms:[{w:"after-sales service",v:"dịch vụ hậu mãi"},{w:"client support",v:"hỗ trợ khách hàng"}],
+   antonyms:[],
+   wordFamily:[{w:"customer (n)",v:"khách hàng"},{w:"serve (v)",v:"phục vụ"}],
+   example:"The customer service is excellent.",
+   exampleVi:"Dịch vụ khách hàng xuất sắc.",usage:"Common in business and consumer contexts"},
+  {en:"retail store",vi:"cửa hàng bán lẻ",ipa:"/ˈriːteɪl stɔː/",pos:"n",
+   enDef:"a shop where goods are sold directly to the public",
+   collocations:["international retail store","luxury retail store","high-street retail store"],
+   collocationVi:["cửa hàng bán lẻ quốc tế","cửa hàng bán lẻ cao cấp","cửa hàng bán lẻ phố chính"],
+   synonyms:[{w:"shop",v:"cửa hàng"},{w:"boutique",v:"cửa hàng thời trang nhỏ"}],
+   antonyms:[{w:"wholesale outlet",v:"cơ sở bán sỉ"}],
+   wordFamily:[{w:"retail (n/adj)",v:"bán lẻ"},{w:"retailer (n)",v:"nhà bán lẻ"}],
+   example:"There are many international retail stores.",
+   exampleVi:"Có nhiều cửa hàng bán lẻ quốc tế.",usage:"Formal way to say 'shop'"},
+  {en:"well-stocked",vi:"đầy đủ hàng hóa",ipa:"/ˌwel ˈstɒkt/",pos:"adj",
+   enDef:"having a large and varied supply of goods",
+   collocations:["well-stocked supermarket","well-stocked shelves","well-stocked pharmacy"],
+   collocationVi:["siêu thị đầy đủ hàng","kệ hàng đầy đủ","nhà thuốc đầy đủ thuốc"],
+   synonyms:[{w:"fully stocked",v:"đầy hàng"},{w:"amply supplied",v:"được cung cấp dồi dào"}],
+   antonyms:[{w:"poorly stocked",v:"ít hàng"},{w:"bare",v:"trống rỗng"}],
+   wordFamily:[{w:"stock (n/v)",v:"hàng hóa/nhập hàng"}],
+   example:"The supermarket is well-stocked.",
+   exampleVi:"Siêu thị có đầy đủ hàng hóa.",usage:"Used to describe shops and supermarkets"},
+
+  // ── 8. NATURE & COUNTRYSIDE ───────────────────────────────────────────────
+  {en:"scenic view",vi:"cảnh đẹp",ipa:"/ˈsiːnɪk vjuː/",pos:"n",
+   enDef:"a beautiful view of natural landscape",
+   collocations:["enjoy a scenic view","offer a scenic view","scenic view of mountains"],
+   collocationVi:["thưởng thức cảnh đẹp","mang lại cảnh đẹp","cảnh đẹp núi non"],
+   synonyms:[{w:"beautiful view",v:"tầm nhìn đẹp"},{w:"picturesque view",v:"cảnh đẹp như tranh"}],
+   antonyms:[{w:"industrial landscape",v:"cảnh quan công nghiệp"}],
+   wordFamily:[{w:"scenery (n)",v:"phong cảnh"},{w:"scenic (adj)",v:"có cảnh đẹp"}],
+   example:"The house offers a scenic view.",
+   exampleVi:"Ngôi nhà có tầm nhìn cảnh đẹp.",usage:"Great for countryside or rural place descriptions"},
+  {en:"fresh air",vi:"không khí trong lành",ipa:"/freʃ eə/",pos:"n",
+   enDef:"clean, pure air, especially outdoors away from pollution",
+   collocations:["breathe fresh air","enjoy fresh air","a breath of fresh air"],
+   collocationVi:["hít không khí trong lành","tận hưởng không khí trong lành","một làn gió trong lành"],
+   synonyms:[{w:"clean air",v:"không khí sạch"},{w:"country air",v:"không khí đồng quê"}],
+   antonyms:[{w:"polluted air",v:"không khí ô nhiễm"},{w:"smog",v:"khói mù"}],
+   wordFamily:[{w:"fresh (adj)",v:"trong lành"},{w:"air (n)",v:"không khí"}],
+   example:"I really enjoy the fresh air there.",
+   exampleVi:"Tôi thực sự thích không khí trong lành ở đó.",usage:"Classic phrase for rural/nature descriptions"},
+  {en:"greenery",vi:"cây xanh",ipa:"/ˈɡriːnəri/",pos:"n",
+   enDef:"green plants, grass, and trees, especially when used for decoration",
+   collocations:["surrounded by greenery","lush greenery","urban greenery"],
+   collocationVi:["được bao quanh bởi cây xanh","cây xanh tươi tốt","cây xanh đô thị"],
+   synonyms:[{w:"vegetation",v:"thực vật"},{w:"foliage",v:"tán lá"}],
+   antonyms:[{w:"concrete jungle",v:"rừng bê tông"}],
+   wordFamily:[{w:"green (adj)",v:"xanh"}],
+   example:"The area is full of greenery.",
+   exampleVi:"Khu vực đầy cây xanh.",usage:"Evocative word for natural environments"},
+  {en:"get away from",vi:"tránh xa",ipa:"/ɡet əˈweɪ frɒm/",pos:"v",
+   enDef:"to escape or distance yourself from something",
+   collocations:["get away from stress","get away from the city","get away from it all"],
+   collocationVi:["thoát khỏi căng thẳng","rời xa thành phố","thoát khỏi tất cả"],
+   synonyms:[{w:"escape from",v:"thoát khỏi"},{w:"flee",v:"chạy trốn"}],
+   antonyms:[{w:"stay in",v:"ở lại"},{w:"remain",v:"ở lại"}],
+   wordFamily:[{w:"escape (n/v)",v:"sự thoát khỏi/thoát"}],
+   example:"It is a great place to get away from stress.",
+   exampleVi:"Đây là nơi tuyệt vời để tránh xa căng thẳng.",usage:"Phrasal verb; informal and natural in speaking"},
+  {en:"recharge my batteries",vi:"nạp lại năng lượng",ipa:"/ˌriːˈtʃɑːdʒ maɪ ˈbætəriz/",pos:"idiom",
+   enDef:"to rest and regain energy after being tired or stressed",
+   collocations:["go there to recharge my batteries","need to recharge my batteries","fully recharge my batteries"],
+   collocationVi:["đến đó để nạp lại năng lượng","cần nạp lại năng lượng","nạp đầy năng lượng"],
+   synonyms:[{w:"recharge",v:"nạp lại năng lượng"},{w:"unwind",v:"thư giãn"}],
+   antonyms:[{w:"burn out",v:"kiệt sức"}],
+   wordFamily:[{w:"recharge (v)",v:"nạp lại"}],
+   example:"I go there to recharge my batteries.",
+   exampleVi:"Tôi đến đó để nạp lại năng lượng.",usage:"Idiomatic and very natural in IELTS speaking"},
+
+  // ── 9. BOREDOM & NEGATIVE FEELINGS ───────────────────────────────────────
+  {en:"monotonous",vi:"nhàm chán",ipa:"/məˈnɒtənəs/",pos:"adj",
+   enDef:"dull, tedious, and repetitious; lacking in variety",
+   collocations:["monotonous routine","monotonous voice","feel monotonous"],
+   collocationVi:["thói quen nhàm chán","giọng nói đơn điệu","cảm thấy tẻ nhạt"],
+   synonyms:[{w:"tedious",v:"tẻ nhạt"},{w:"repetitive",v:"lặp đi lặp lại"}],
+   antonyms:[{w:"varied",v:"đa dạng"},{w:"exciting",v:"thú vị"}],
+   wordFamily:[{w:"monotony (n)",v:"sự đơn điệu"},{w:"monotonously (adv)",v:"một cách đơn điệu"}],
+   example:"Life there can feel monotonous.",
+   exampleVi:"Cuộc sống ở đó có thể cảm thấy nhàm chán.",usage:"Stronger and more formal than 'boring'"},
+  {en:"lack of entertainment",vi:"thiếu giải trí",ipa:"/læk əv ˌentəˈteɪnmənt/",pos:"n",
+   enDef:"an absence of activities or facilities for amusement",
+   collocations:["there is a lack of entertainment","complain about lack of entertainment","suffer from lack of entertainment"],
+   collocationVi:["thiếu giải trí","phàn nàn về thiếu giải trí","chịu đựng thiếu giải trí"],
+   synonyms:[{w:"limited entertainment",v:"giải trí hạn chế"},{w:"few leisure options",v:"ít lựa chọn giải trí"}],
+   antonyms:[{w:"plenty to do",v:"nhiều việc để làm"}],
+   wordFamily:[{w:"entertain (v)",v:"giải trí"},{w:"entertaining (adj)",v:"giải trí"}],
+   example:"There's a lack of entertainment options.",
+   exampleVi:"Thiếu các lựa chọn giải trí.",usage:"Used when criticising rural or quiet areas"},
+  {en:"feel restricted",vi:"cảm thấy bị gò bó",ipa:"/fiːl rɪˈstrɪktɪd/",pos:"v",
+   enDef:"to feel that your freedom or choices are limited",
+   collocations:["feel quite restricted","feel restricted by","feel restricted living there"],
+   collocationVi:["cảm thấy khá bị gò bó","cảm thấy bị hạn chế bởi","cảm thấy bị gò bó khi sống đó"],
+   synonyms:[{w:"feel confined",v:"cảm thấy bị giam cầm"},{w:"feel limited",v:"cảm thấy bị hạn chế"}],
+   antonyms:[{w:"feel free",v:"cảm thấy tự do"},{w:"feel liberated",v:"cảm thấy được giải phóng"}],
+   wordFamily:[{w:"restrict (v)",v:"hạn chế"},{w:"restriction (n)",v:"sự hạn chế"}],
+   example:"I felt quite restricted there.",
+   exampleVi:"Tôi cảm thấy khá bị gò bó ở đó.",usage:"Expresses negative feelings about a place"},
+  {en:"nothing much to do",vi:"không có gì làm",ipa:"/ˈnʌθɪŋ mʌtʃ tuː duː/",pos:"phrase",
+   enDef:"very few activities or things available to keep one occupied",
+   collocations:["there was nothing much to do","find nothing much to do","complain there is nothing much to do"],
+   collocationVi:["không có gì mấy để làm","thấy không có gì làm","phàn nàn không có gì để làm"],
+   synonyms:[{w:"very little to do",v:"rất ít việc để làm"},{w:"lack of activities",v:"thiếu hoạt động"}],
+   antonyms:[{w:"plenty to do",v:"nhiều việc để làm"}],
+   wordFamily:[],
+   example:"There was nothing much to do.",
+   exampleVi:"Không có gì mấy để làm.",usage:"Very natural, colloquial phrase in speaking"},
+  {en:"go stir-crazy",vi:"phát điên vì chán",ipa:"/ɡəʊ stəː ˈkreɪzi/",pos:"idiom",
+   enDef:"to become restless or irritable from being confined or inactive too long",
+   collocations:["go stir-crazy staying at home","go stir-crazy in the countryside","would go stir-crazy"],
+   collocationVi:["phát điên vì ở nhà mãi","phát điên vì ở quê lâu","sẽ phát điên vì chán"],
+   synonyms:[{w:"go crazy with boredom",v:"phát điên vì chán"},{w:"feel cabin fever",v:"cảm thấy ngột ngạt"}],
+   antonyms:[{w:"feel content",v:"cảm thấy hài lòng"}],
+   wordFamily:[],
+   example:"I would go stir-crazy staying there too long.",
+   exampleVi:"Tôi sẽ phát điên nếu ở đó quá lâu.",usage:"Informal idiom; very natural and impressive in IELTS speaking"},
+
+  // ── 10. HIGH-LEVEL IDIOMS ─────────────────────────────────────────────────
+  {en:"a breath of fresh air",vi:"điều mới mẻ, đáng mừng",ipa:"/ə breθ əv freʃ eə/",pos:"idiom",
+   enDef:"something new and refreshing that makes a pleasant change",
+   collocations:["feel like a breath of fresh air","act as a breath of fresh air"],
+   collocationVi:["cảm giác như một làn gió mới","đóng vai trò như điều gì đó mới mẻ"],
+   synonyms:[{w:"refreshing change",v:"sự thay đổi mới mẻ"},{w:"welcome change",v:"sự thay đổi đáng chào đón"}],
+   antonyms:[{w:"same old thing",v:"chuyện cũ"}],
+   wordFamily:[],
+   example:"The place felt like a breath of fresh air.",
+   exampleVi:"Nơi đó như một làn gió mới thổi vào.",usage:"Idiomatic; very natural in speaking"},
+  {en:"best of both worlds",vi:"lợi cả đôi đường",ipa:"/best əv bəʊθ wɜːldz/",pos:"idiom",
+   enDef:"a situation where you can enjoy two different advantages at the same time",
+   collocations:["offer the best of both worlds","enjoy the best of both worlds","get the best of both worlds"],
+   collocationVi:["mang lại lợi cả đôi đường","tận hưởng lợi cả đôi đường","có được lợi cả đôi đường"],
+   synonyms:[{w:"win-win",v:"có lợi cho cả hai"}],
+   antonyms:[{w:"worst of both worlds",v:"tệ cả đôi đường"}],
+   wordFamily:[],
+   example:"It offers the best of both worlds.",
+   exampleVi:"Nó mang lại lợi cả đôi đường.",usage:"Great idiom for balancing two different things"},
+  {en:"escape the daily grind",vi:"thoát khỏi cuộc sống thường ngày",ipa:"/ɪˈskeɪp ðə ˈdeɪli ɡraɪnd/",pos:"idiom",
+   enDef:"to get away from the boring, tiring routine of everyday life",
+   collocations:["go there to escape the daily grind","need to escape the daily grind"],
+   collocationVi:["đến đó để thoát khỏi nhịp sống thường ngày","cần thoát khỏi guồng quay ngày thường"],
+   synonyms:[{w:"break from routine",v:"phá vỡ thói quen"},{w:"get away from it all",v:"thoát khỏi tất cả"}],
+   antonyms:[],
+   wordFamily:[{w:"grind (n)",v:"guồng quay/sự nhọc nhằn"}],
+   example:"I go there to escape the daily grind.",
+   exampleVi:"Tôi đến đó để thoát khỏi cuộc sống thường ngày.",usage:"Band 7+ idiom; very expressive"},
+  {en:"right up my alley",vi:"đúng gu",ipa:"/raɪt ʌp maɪ ˈæli/",pos:"idiom",
+   enDef:"perfectly suited to your tastes, abilities, or interests",
+   collocations:["this place is right up my alley","that activity is right up my alley"],
+   collocationVi:["nơi này đúng gu tôi","hoạt động đó đúng sở thích tôi"],
+   synonyms:[{w:"perfect for me",v:"hoàn hảo với tôi"},{w:"just my thing",v:"đúng gu tôi"}],
+   antonyms:[{w:"not my thing",v:"không phải gu tôi"}],
+   wordFamily:[],
+   example:"This place is right up my alley.",
+   exampleVi:"Nơi này đúng gu của tôi.",usage:"Informal but very natural and impressive"},
+  {en:"tick all the boxes",vi:"đáp ứng mọi tiêu chí",ipa:"/tɪk ɔːl ðə ˈbɒksɪz/",pos:"idiom",
+   enDef:"to satisfy all the requirements or criteria",
+   collocations:["tick all the boxes for me","tick all the right boxes","it ticks all the boxes"],
+   collocationVi:["đáp ứng mọi tiêu chí của tôi","đáp ứng đúng tất cả","nó đáp ứng mọi tiêu chí"],
+   synonyms:[{w:"meet all requirements",v:"đáp ứng mọi yêu cầu"},{w:"satisfy all criteria",v:"thỏa mãn mọi tiêu chí"}],
+   antonyms:[{w:"fall short",v:"chưa đạt"}],
+   wordFamily:[],
+   example:"It ticks all the boxes for me.",
+   exampleVi:"Nó đáp ứng mọi tiêu chí của tôi.",usage:"Modern idiom; great for IELTS Band 7+"},
+  {en:"hustle and bustle",vi:"sự nhộn nhịp, ồn ào",ipa:"/ˈhʌsl ənd ˈbʌsl/",pos:"idiom",
+   enDef:"busy, noisy activity of a crowded place",
+   collocations:["escape the hustle and bustle","the hustle and bustle of city life","away from the hustle and bustle"],
+   collocationVi:["thoát khỏi sự nhộn nhịp","sự nhộn nhịp của thành phố","xa sự nhộn nhịp"],
+   synonyms:[{w:"commotion",v:"sự náo loạn"},{w:"frenzy",v:"sự cuồng nhiệt"}],
+   antonyms:[{w:"peace and quiet",v:"yên bình và tĩnh lặng"}],
+   wordFamily:[],
+   example:"Escape from the hustle and bustle of Hanoi.",
+   exampleVi:"Thoát khỏi sự nhộn nhịp của Hà Nội.",usage:"Fixed idiomatic phrase"},
+
+  // ── 11. BAND 8 STRUCTURES ─────────────────────────────────────────────────
+  {en:"What impressed me the most was",vi:"Điều ấn tượng nhất là",ipa:"/wɒt ɪmˈprest miː ðə məʊst wɒz/",pos:"structure",
+   enDef:"a cleft sentence structure used to emphasise the most striking aspect of an experience",
+   collocations:["What impressed me the most was the view","What impressed me the most was the atmosphere"],
+   collocationVi:["Điều ấn tượng nhất là tầm nhìn","Điều ấn tượng nhất là bầu không khí"],
+   synonyms:[{w:"The most striking thing was",v:"Điều nổi bật nhất là"},{w:"What stood out most was",v:"Điều nổi bật nhất là"}],
+   antonyms:[],
+   wordFamily:[{w:"impress (v)",v:"gây ấn tượng"}],
+   example:"What impressed me the most was the view from the top.",
+   exampleVi:"Điều ấn tượng nhất là tầm nhìn từ trên đỉnh.",usage:"Band 8 cleft sentence; shows grammatical range"},
+  {en:"One thing I particularly liked was",vi:"Điều tôi thích nhất là",ipa:"/wʌn θɪŋ aɪ pəˈtɪkjələli laɪkt wɒz/",pos:"structure",
+   enDef:"an emphatic structure used to highlight one specific positive feature",
+   collocations:["One thing I particularly liked was the atmosphere","One thing I particularly liked was the design"],
+   collocationVi:["Điều tôi thích nhất là bầu không khí","Điều tôi thích nhất là thiết kế"],
+   synonyms:[{w:"What I especially enjoyed was",v:"Điều tôi đặc biệt thích là"}],
+   antonyms:[],
+   wordFamily:[],
+   example:"One thing I particularly liked was the atmosphere.",
+   exampleVi:"Điều tôi thích nhất là bầu không khí nơi đó.",usage:"Natural and advanced; shows lexical precision"},
+  {en:"It's the kind of place where",vi:"Đó là kiểu nơi mà",ipa:"/ɪts ðə kaɪnd əv pleɪs weə/",pos:"structure",
+   enDef:"a relative clause structure used to characterise a place through what happens there",
+   collocations:["It's the kind of place where you can relax","It's the kind of place where everyone feels welcome"],
+   collocationVi:["Đó là kiểu nơi bạn có thể thư giãn","Đó là kiểu nơi mọi người đều cảm thấy được chào đón"],
+   synonyms:[{w:"This is a place that",v:"Đây là nơi mà"}],
+   antonyms:[],
+   wordFamily:[],
+   example:"It's the kind of place where you can truly relax.",
+   exampleVi:"Đó là kiểu nơi mà bạn có thể thực sự thư giãn.",usage:"Band 8 defining relative clause"},
+  {en:"Not only... but also",vi:"Không chỉ… mà còn",ipa:"/nɒt ˈəʊnli... bʌt ˈɔːlsəʊ/",pos:"structure",
+   enDef:"a correlative conjunction used to add emphasis and show two linked positive features",
+   collocations:["Not only modern but also convenient","Not only beautiful but also affordable"],
+   collocationVi:["Không chỉ hiện đại mà còn tiện lợi","Không chỉ đẹp mà còn giá cả phải chăng"],
+   synonyms:[{w:"not just... but...",v:"không chỉ… mà…"},{w:"as well as",v:"cũng như"}],
+   antonyms:[],
+   wordFamily:[],
+   example:"It's not only modern but also very convenient.",
+   exampleVi:"Nó không chỉ hiện đại mà còn rất tiện lợi.",usage:"Band 8 correlative conjunction; shows grammatical sophistication"}
+];
+
+// ===== GAME STATE =====
+let TOTAL_Q = VOCAB.length;
+let currentPart = 1;
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let correct = 0;
+let wrong = 0;
+let currentWord = null;
+let partScores = {1:{score:0,done:0},2:{score:0,done:0},3:{score:0,done:0},4:{score:0,done:0}};
+let wordToSpeak = '';
+
+// Part 3 – combo & timer
+let comboCount = 0;
+let bestCombo = 0;
+let comboBonus = 0;
+let timerDuration = 30; // seconds; 0 = unlimited
+let timerInterval = null;
+let timerRemaining = 0;
+let questionAnswered = false;
+
+// Part 4 – wrong words tracking
+let wrongWords = [];
+
+// ===== FISHER-YATES SHUFFLE =====
+function shuffle(arr) {
+  const a = [...arr];
+  for(let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function rand(arr) { return arr[~~(Math.random()*arr.length)]; }
+
+// ===== TIMER (Part 3) =====
+function setTimerDur(sec) {
+  timerDuration = sec;
+  ['0','30','45','60'].forEach(s => {
+    const b = document.getElementById('tbtn-'+s);
+    if(b) b.style.cssText = (String(sec)===s) ? 'background:var(--primary);color:white;border-color:var(--primary)' : '';
+  });
+}
+
+function startTimer() {
+  clearTimer();
+  if(timerDuration === 0) {
+    document.getElementById('timer-wrap').classList.add('hidden');
+    return;
+  }
+  document.getElementById('timer-wrap').classList.remove('hidden');
+  timerRemaining = timerDuration;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    updateTimerUI();
+    if(timerRemaining <= 0) {
+      clearTimer();
+      if(!questionAnswered) {
+        // Time's up — auto wrong
+        questionAnswered = true;
+        handleWrong();
+        showDeepDive(false);
+        // Disable inputs
+        document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+        const fi = document.getElementById('fill-input');
+        if(fi) fi.disabled = true;
+      }
+    }
+  }, 1000);
+}
+
+function clearTimer() {
+  if(timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function updateTimerUI() {
+  const bar = document.getElementById('timer-bar');
+  const txt = document.getElementById('timer-text');
+  if(!bar) return;
+  const pct = (timerRemaining / timerDuration) * 100;
+  bar.style.width = pct + '%';
+  bar.style.background = pct > 50 ? '#10b981' : pct > 25 ? '#f59e0b' : '#ef4444';
+  if(txt) txt.textContent = timerRemaining + 's';
+}
+
+// ===== COMBO SYSTEM (Part 3) =====
+function updateCombo(isCorrect) {
+  if(isCorrect) {
+    comboCount++;
+    if(comboCount > bestCombo) bestCombo = comboCount;
+    if(comboCount >= 2) {
+      const bonus = (comboCount - 1) * 5;
+      comboBonus += bonus;
+      score += bonus;
+      document.getElementById('live-score').textContent = score;
+      showComboPop(comboCount, bonus);
+    }
+  } else {
+    comboCount = 0;
+  }
+  const badge = document.getElementById('combo-badge');
+  if(comboCount >= 2) {
+    badge.classList.remove('hidden');
+    badge.classList.add('flex');
+    document.getElementById('combo-text').textContent = '🔥 x' + comboCount;
+  } else {
+    badge.classList.add('hidden');
+    badge.classList.remove('flex');
+  }
+}
+
+function showComboPop(count, bonus) {
+  const pop = document.createElement('div');
+  pop.style.cssText = `position:fixed;top:30%;left:50%;transform:translateX(-50%);z-index:9999;
+    background:linear-gradient(135deg,#f97316,#ef4444);color:white;font-weight:900;
+    font-size:1.4rem;padding:10px 24px;border-radius:999px;
+    animation:comboPop .7s cubic-bezier(.34,1.56,.64,1) forwards;pointer-events:none;
+    font-family:'Be Vietnam Pro',sans-serif;box-shadow:0 8px 24px rgba(239,68,68,.4)`;
+  pop.textContent = `🔥 COMBO x${count}  +${bonus}pts`;
+  document.body.appendChild(pop);
+  setTimeout(()=>pop.remove(), 700);
+}
+
+// ===== QUESTION BUILDERS =====
+function buildMC_viToEn(w) {
+  const wrong3 = shuffle(VOCAB.filter(x=>x.en!==w.en)).slice(0,3).map(x=>x.en);
+  const opts = shuffle([w.en,...wrong3]);
+  return { type:'mc', subtype:'viToEn', prompt:w.vi, sub:'🇻🇳 Chọn từ tiếng Anh đúng · '+w.ipa, answer:w.en, options:opts, word:w };
+}
+
+function buildMC_enToVi(w) {
+  const wrong3 = shuffle(VOCAB.filter(x=>x.en!==w.en)).slice(0,3).map(x=>x.vi);
+  const opts = shuffle([w.vi,...wrong3]);
+  return { type:'mc', subtype:'enToVi', prompt:w.en, sub:'🔤 Chọn nghĩa tiếng Việt đúng · '+w.ipa, answer:w.vi, options:opts, word:w, isViAnswer:true };
+}
+
+function buildMC_defOnly(w) {
+  const wrong3 = shuffle(VOCAB.filter(x=>x.en!==w.en)).slice(0,3).map(x=>x.en);
+  const opts = shuffle([w.en,...wrong3]);
+  return { type:'mc', subtype:'defToEn', prompt:w.enDef, sub:`(${w.pos}) — chọn từ đúng`, answer:w.en, options:opts, word:w };
+}
+
+function buildFill(w) {
+  return { type:'fill', prompt:`"${w.vi}" — ${w.enDef}`, sub:`💡 ${w.ipa}`, answer:w.en.toLowerCase(), word:w };
+}
+
+function buildFill_defOnly(w) {
+  return { type:'fill', prompt:w.enDef, sub:`(${w.pos}) ${w.ipa}`, answer:w.en.toLowerCase(), word:w };
+}
+
+function buildExampleComplete(w) {
+  // Try to replace the word/phrase in the example sentence (case-insensitive)
+  const escaped = w.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const regex = new RegExp(escaped, 'gi');
+  let blank = w.example.replace(regex, '_____');
+  // If no replacement happened (phrase not found in example), fall back to fill-in definition
+  if(blank === w.example) {
+    return { type:'fill', prompt:`"${w.vi}" — ${w.enDef}`, sub:`💡 ${w.ipa}`, answer:w.en.toLowerCase(), word:w };
+  }
+  return { type:'fill', prompt:`✍️ Hoàn thành câu:\n"${blank}"`, sub:`Nghĩa: ${w.vi} · ${w.ipa}`, answer:w.en.toLowerCase(), word:w };
+}
+
+// ===== QUESTION GENERATORS =====
+function generateQuestions(part) {
+  TOTAL_Q = VOCAB.length;
+  const words = shuffle(VOCAB);
+
+  if(part === 1) {
+    return words.map(w => {
+      const t = Math.random();
+      if(t < 0.45) return buildMC_viToEn(w);
+      if(t < 0.75) return buildMC_enToVi(w);
+      return buildFill(w);
+    });
+  }
+
+  if(part === 2) {
+    return words.map(w => {
+      const t = Math.random();
+      if(t < 0.35) return buildFill(w);
+      if(t < 0.65) return buildExampleComplete(w);
+      if(t < 0.82) return buildFill_defOnly(w);
+      return buildMC_defOnly(w);
+    });
+  }
+
+  if(part === 3) {
+    // MIXED MODE: strict 50/50 MC vs Fill, random subtype within each
+    return words.map((w, i) => {
+      if(i % 2 === 0) {
+        // MC: alternate viToEn and enToVi
+        return Math.random() < 0.5 ? buildMC_viToEn(w) : buildMC_enToVi(w);
+      } else {
+        // Fill: alternate fill and example complete
+        return Math.random() < 0.5 ? buildFill(w) : buildExampleComplete(w);
+      }
+    });
+  }
+
+  if(part === 4) {
+    // MASTER TEST: strict 3-way rotation: viToEn MC → enToVi MC → Fill example
+    return words.map((w, i) => {
+      const mode = i % 3;
+      if(mode === 0) return buildMC_viToEn(w);
+      if(mode === 1) return buildMC_enToVi(w);
+      return buildExampleComplete(w);
+    });
+  }
+}
+
+// ===== GAME ENGINE =====
+function startGame(part) {
+  currentPart = part;
+  TOTAL_Q = VOCAB.length;
+  questions = generateQuestions(part);
+  currentQ = 0; score = 0; correct = 0; wrong = 0;
+  comboCount = 0; bestCombo = 0; comboBonus = 0;
+  wrongWords = [];
+  questionAnswered = false;
+
+  const titles = {
+    1:'🎯 Phần 1: Nhận biết ('+TOTAL_Q+' từ)',
+    2:'✍️ Phần 2: Hoàn thành câu ('+TOTAL_Q+' từ)',
+    3:'🔀 Phần 3: Mixed Mode ('+TOTAL_Q+' từ)',
+    4:'🏆 Phần 4: Master Test ('+TOTAL_Q+' từ)'
+  };
+  document.getElementById('game-title').textContent = titles[part];
+  document.getElementById('home-page').classList.add('hidden');
+  document.getElementById('game-page').classList.remove('hidden');
+  document.getElementById('result-page').classList.add('hidden');
+
+  // Show/hide Part 3 extras
+  const isP3 = part === 3;
+  document.getElementById('combo-badge').classList.add('hidden');
+  document.getElementById('timer-settings').classList.toggle('hidden', !isP3);
+  if(isP3) {
+    // default timer btn highlight
+    setTimerDur(timerDuration);
+  } else {
+    clearTimer();
+    document.getElementById('timer-wrap').classList.add('hidden');
+  }
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  currentWord = q.word;
+  wordToSpeak = q.word.en;
+  questionAnswered = false;
+
+  document.getElementById('q-counter').textContent = `${currentQ+1}/${TOTAL_Q}`;
+  document.getElementById('live-score').textContent = score;
+  document.getElementById('game-progress-bar').style.width = ((currentQ/TOTAL_Q)*100)+'%';
+  document.getElementById('feedback-area').classList.add('hidden');
+
+  const badge = document.getElementById('q-type-badge');
+  const choicesArea = document.getElementById('choices-area');
+  const fillArea = document.getElementById('fill-area');
+
+  if(q.type==='mc') {
+    badge.textContent = q.subtype==='enToVi' ? '🇻🇳 Chọn nghĩa' : q.subtype==='defToEn' ? '📖 Từ định nghĩa' : '🔤 Chọn từ';
+    badge.style.cssText='background:#e0f2fe;color:#0369a1';
+    choicesArea.classList.remove('hidden');
+    fillArea.classList.add('hidden');
+    choicesArea.innerHTML = q.options.map((opt,idx)=>`
+      <button class="choice-btn w-full text-left px-4 py-3 rounded-xl font-medium text-slate-700 bg-white transition"
+        data-idx="${idx}">
+        ${opt}
+      </button>`).join('');
+    // Store options on the area element and attach listeners safely
+    choicesArea._options = q.options;
+    choicesArea.querySelectorAll('.choice-btn').forEach((btn, idx) => {
+      btn.addEventListener('click', function() { checkMC(this, choicesArea._options[idx]); });
+    });
+  } else {
+    badge.textContent='✍️ Điền từ';
+    badge.style.cssText='background:#fce7f3;color:#9d174d';
+    choicesArea.classList.add('hidden');
+    fillArea.classList.remove('hidden');
+    fillArea.innerHTML = `
+      <input id="fill-input" type="text" placeholder="Nhập câu trả lời..."
+        class="w-full border-2 border-slate-200 rounded-xl px-4 py-3 text-base font-medium transition focus:border-blue-400"
+        onkeydown="if(event.key==='Enter')checkFill()">
+      <button onclick="checkFill()" class="btn-press mt-3 w-full py-3 rounded-xl font-bold text-white transition hover:opacity-90"
+        style="background:var(--primary)">Kiểm tra ✓</button>
+      <button onclick="showHint()" id="hint-btn" class="mt-2 w-full py-2 rounded-xl font-medium text-slate-500 border border-slate-200 hover:bg-slate-50 transition text-sm">💡 Gợi ý</button>
+      <div id="hint-text" class="hidden mt-2 text-sm text-amber-600 bg-amber-50 px-3 py-2 rounded-lg"></div>`;
+    setTimeout(()=>{ const fi=document.getElementById('fill-input'); if(fi)fi.focus(); },80);
+  }
+
+  document.getElementById('q-prompt').innerHTML = q.prompt.replace(/\n/g,'<br>');
+  document.getElementById('q-sub').textContent = q.sub || '';
+
+  // Animate card
+  const card = document.getElementById('question-card');
+  card.classList.remove('slide-up'); void card.offsetWidth; card.classList.add('slide-up');
+  if(window.lucide) lucide.createIcons();
+
+  // Start timer for Part 3
+  if(currentPart === 3) startTimer();
+}
+
+function checkMC(btn, chosen) {
+  if(questionAnswered) return;
+  questionAnswered = true;
+  clearTimer();
+  const q = questions[currentQ];
+  const allBtns = document.querySelectorAll('.choice-btn');
+  const opts = document.getElementById('choices-area')._options;
+  allBtns.forEach(b=>b.disabled=true);
+  const isCorrect = chosen === q.answer;
+  if(isCorrect) {
+    btn.classList.add('correct');
+    handleCorrect();
+  } else {
+    btn.classList.add('wrong');
+    // Highlight the correct answer button by matching stored options
+    allBtns.forEach((b, idx) => { if(opts[idx] === q.answer) b.classList.add('correct'); });
+    handleWrong();
+  }
+  if(currentPart===3) updateCombo(isCorrect);
+  if(currentPart===4 && !isCorrect) wrongWords.push(q.word);
+  showDeepDive(isCorrect);
+}
+
+function checkFill() {
+  if(questionAnswered) return;
+  const input = document.getElementById('fill-input');
+  if(!input) return;
+  questionAnswered = true;
+  clearTimer();
+  const ans = input.value.trim().toLowerCase();
+  const q = questions[currentQ];
+  const isCorrect = ans === q.answer
+    || ans === q.answer.replace(/-/g,' ')
+    || ans === q.answer.replace(/ /g,'-');
+  if(isCorrect) {
+    input.style.borderColor='#10b981'; input.style.background='#d1fae5';
+    handleCorrect();
+  } else {
+    input.style.borderColor='#ef4444'; input.style.background='#fee2e2';
+    handleWrong();
+  }
+  if(currentPart===3) updateCombo(isCorrect);
+  if(currentPart===4 && !isCorrect) wrongWords.push(q.word);
+  showDeepDive(isCorrect);
+}
+
+function showHint() {
+  const q = questions[currentQ];
+  const hintEl = document.getElementById('hint-text');
+  const hintBtn = document.getElementById('hint-btn');
+  if(!hintEl) return;
+  const hint = q.answer.split('').map((c,i)=>i===0||i===q.answer.length-1?c:'_').join('');
+  hintEl.textContent = `💡 Gợi ý: ${hint} (${q.answer.length} ký tự)`;
+  hintEl.classList.remove('hidden');
+  if(hintBtn) hintBtn.classList.add('hidden');
+}
+
+function handleCorrect() { playDing(); launchConfetti(); score+=10; correct++; }
+function handleWrong() { playBuzz(); wrong++; }
+
+// ===== AUDIO =====
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+function playDing() {
+  try {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.setValueAtTime(880,ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1200,ctx.currentTime+.1);
+    g.gain.setValueAtTime(.3,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.4);
+    o.start(); o.stop(ctx.currentTime+.4);
+  } catch(e){}
+}
+function playBuzz() {
+  try {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type='sawtooth'; o.connect(g); g.connect(ctx.destination);
+    o.frequency.setValueAtTime(220,ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(110,ctx.currentTime+.3);
+    g.gain.setValueAtTime(.2,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);
+    o.start(); o.stop(ctx.currentTime+.3);
+  } catch(e){}
+}
+function speakWord() {
+  if (!wordToSpeak) return;
+  const u = new SpeechSynthesisUtterance(wordToSpeak);
+  u.lang = 'en-US'; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors=['#457B9D','#FFAFCC','#a8dadc','#ffd166','#06d6a0','#ef476f'];
+  for(let i=0;i<30;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}vw;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${colors[~~(Math.random()*colors.length)]};animation-duration:${1.2+Math.random()*1.5}s;animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),3000);
+  }
+}
+
+// ===== NAVIGATION =====
+function showHome() {
+  clearTimer();
+  ['game-page','result-page','vocab-list-page'].forEach(id=>{ const el=document.getElementById(id); el.classList.add('hidden'); el.style.display=''; });
+  document.getElementById('home-page').classList.remove('hidden');
+  document.getElementById('nav-home').classList.add('active');
+  document.getElementById('nav-list').classList.remove('active');
+  updateHomeDashboard();
+}
+function showVocabList() {
+  ['game-page','result-page','home-page'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('vocab-list-page').style.display='block';
+  document.getElementById('vocab-list-page').classList.remove('hidden');
+  document.getElementById('nav-list').classList.add('active');
+  document.getElementById('nav-home').classList.remove('active');
+  renderVocabList('');
+}
+function exitGame() { clearTimer(); showHome(); }
+
+function updateHomeDashboard() {
+  const total_q = VOCAB.length;
+  let totalScore = 0;
+  for(let p=1;p<=4;p++){
+    const s=partScores[p], pct=s.done>0?Math.round((s.done/total_q)*100):0;
+    document.getElementById(`p${p}-pct`).textContent=pct+'%';
+    document.getElementById(`p${p}-bar`).style.width=pct+'%';
+    document.getElementById(`p${p}-score`).textContent=`${s.done} / ${total_q} câu`;
+    totalScore+=s.score;
+  }
+  document.getElementById('total-words-badge').textContent=VOCAB.length+' từ';
+  document.getElementById('total-score-badge').textContent=totalScore+' điểm';
+}
+
+function showDeepDive(isCorrect) {
+  const w = currentWord;
+  const area = document.getElementById('feedback-area');
+  area.classList.remove('hidden');
+
+  // Combo bonus display for Part 3
+  const bonusText = (currentPart===3 && isCorrect && comboCount>=2)
+    ? `<span class="ml-auto text-orange-500 font-black text-sm">🔥 Combo! +${(comboCount-1)*5} bonus</span>`
+    : isCorrect ? `<span class="ml-auto font-black text-emerald-500">+10 điểm</span>` : '';
+
+  document.getElementById('feedback-header').innerHTML = isCorrect
+    ? `<span class="text-2xl">✅</span><span class="text-emerald-600">Chính xác!</span>${bonusText}`
+    : `<span class="text-2xl">❌</span><span class="text-rose-500">Chưa đúng.</span><span class="ml-2 text-slate-600 font-medium">Đáp án: <b>${w.en}</b></span>`;
+
+  document.getElementById('dd-pos').textContent = w.pos;
+  document.getElementById('dd-ipa').textContent = w.ipa;
+  document.getElementById('dd-en-def').textContent = w.enDef;
+  document.getElementById('dd-vi').textContent = w.vi;
+  document.getElementById('dd-example').textContent = w.example;
+  document.getElementById('dd-example-vi').textContent = '('+w.exampleVi+')';
+
+  if(w.collocations&&w.collocations.length){
+    document.getElementById('dd-collocations-wrap').classList.remove('hidden');
+    document.getElementById('dd-collocations').innerHTML=w.collocations.map((c,i)=>
+      `<span class="tag" style="background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd">${c} <span class="opacity-60">(${w.collocationVi[i]||''})</span></span>`
+    ).join('');
+  } else { document.getElementById('dd-collocations-wrap').classList.add('hidden'); }
+
+  if(w.synonyms&&w.synonyms.length){
+    document.getElementById('dd-synonyms-wrap').classList.remove('hidden');
+    document.getElementById('dd-synonyms').textContent=w.synonyms.map(s=>`${s.w} (${s.v})`).join(', ');
+  } else { document.getElementById('dd-synonyms-wrap').classList.add('hidden'); }
+
+  if(w.antonyms&&w.antonyms.length){
+    document.getElementById('dd-antonyms-wrap').classList.remove('hidden');
+    document.getElementById('dd-antonyms').textContent=w.antonyms.map(a=>`${a.w} (${a.v})`).join(', ');
+  } else { document.getElementById('dd-antonyms-wrap').classList.add('hidden'); }
+
+  if(w.wordFamily&&w.wordFamily.length){
+    document.getElementById('dd-family-wrap').classList.remove('hidden');
+    document.getElementById('dd-family').textContent=w.wordFamily.map(f=>`${f.w} (${f.v})`).join(', ');
+  } else { document.getElementById('dd-family-wrap').classList.add('hidden'); }
+
+  area.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(window.lucide) lucide.createIcons();
+}
+
+function nextQuestion() {
+  currentQ++;
+  if(currentQ>=TOTAL_Q) { endGame(); } else { renderQuestion(); }
+}
+
+function endGame() {
+  clearTimer();
+  partScores[currentPart].score += score;
+  partScores[currentPart].done = TOTAL_Q;
+  document.getElementById('game-page').classList.add('hidden');
+  document.getElementById('result-page').classList.remove('hidden');
+
+  const pct = Math.round((correct/TOTAL_Q)*100);
+
+  // Base score display
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+
+  // Result message
+  let emoji='😊', msg='Tiếp tục luyện tập nhé!';
+  if(pct===100){emoji='🏆';msg='Xuất sắc! Bạn đúng tất cả '+TOTAL_Q+' từ!';}
+  else if(pct>=80){emoji='🎉';msg='Rất tốt! '+correct+'/'+TOTAL_Q+' đúng ('+pct+'%)!';}
+  else if(pct>=60){emoji='👍';msg='Khá tốt! Hãy xem lại những từ sai nhé.';}
+  else{emoji='💪';msg='Đừng nản! Ôn lại là thành thạo!';}
+  document.getElementById('result-emoji').textContent=emoji;
+  document.getElementById('result-msg').textContent=msg;
+
+  // Part 3: combo stats
+  const comboBlock = document.getElementById('res-combo-block');
+  if(currentPart===3) {
+    comboBlock.classList.remove('hidden');
+    document.getElementById('res-best-combo').textContent = bestCombo;
+    document.getElementById('res-combo-bonus').textContent = comboBonus;
+  } else {
+    comboBlock.classList.add('hidden');
+  }
+
+  // Part 4: dashboard
+  const dashboard = document.getElementById('res-dashboard');
+  if(currentPart===4) {
+    dashboard.classList.remove('hidden');
+    // Accuracy ring animation
+    const ring = document.getElementById('accuracy-ring');
+    ring.style.strokeDashoffset = 100; // reset first
+    ring.style.stroke = pct>=80?'#10b981':pct>=60?'#f59e0b':'#ef4444';
+    setTimeout(()=>{ ring.style.strokeDashoffset = 100 - pct; }, 200);
+    document.getElementById('res-pct').textContent = pct+'%';
+    document.getElementById('res-total-q').textContent = TOTAL_Q;
+    document.getElementById('res-correct2').textContent = correct;
+    document.getElementById('res-wrong2').textContent = wrong;
+
+    // Wrong words list
+    const reviewBlock = document.getElementById('res-review-block');
+    const perfectBlock = document.getElementById('res-perfect');
+    if(wrongWords.length === 0) {
+      reviewBlock.classList.add('hidden');
+      perfectBlock.classList.remove('hidden');
+    } else {
+      perfectBlock.classList.add('hidden');
+      reviewBlock.classList.remove('hidden');
+      document.getElementById('res-review-count').textContent = wrongWords.length;
+      // Deduplicate
+      const seen = new Set();
+      const unique = wrongWords.filter(w=>{ if(seen.has(w.en)) return false; seen.add(w.en); return true; });
+      document.getElementById('res-review-list').innerHTML = unique.map(w=>`
+        <div class="flex items-start gap-3 bg-white rounded-xl px-4 py-3 shadow-sm border border-rose-100">
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-slate-800">${w.en} <span class="font-normal text-slate-400 text-xs">${w.ipa}</span></div>
+            <div class="text-xs text-slate-500 mt-0.5">${w.vi} · <span class="italic">${w.enDef.slice(0,60)}${w.enDef.length>60?'…':''}</span></div>
+          </div>
+          <span class="tag flex-shrink-0" style="background:#fee2e2;color:#991b1b">${w.pos}</span>
+        </div>`).join('');
+    }
+  } else {
+    dashboard.classList.add('hidden');
+  }
+
+  if(pct>=60) launchConfetti();
+  updateHomeDashboard();
+}
+
+function retryGame() { startGame(currentPart); }
+function renderVocabList(filter) {
+  const container = document.getElementById('vocab-list-container');
+  const filtered = VOCAB.filter(w=>
+    w.en.toLowerCase().includes(filter.toLowerCase()) ||
+    w.vi.toLowerCase().includes(filter.toLowerCase()) ||
+    w.enDef.toLowerCase().includes(filter.toLowerCase())
+  );
+  if(!filtered.length) { container.innerHTML='<div class="text-center text-slate-400 py-8">Không tìm thấy từ nào.</div>'; return; }
+  container.innerHTML = filtered.map((w,i)=>`
+    <div class="card-hover bg-white/80 rounded-2xl shadow-sm border border-white/60 overflow-hidden">
+      <button onclick="toggleCard(${i})" class="w-full flex items-center justify-between px-5 py-4 text-left">
+        <div class="flex items-center gap-3">
+          <span class="tag" style="background:#f0f9ff;color:#0369a1;min-width:36px;text-align:center">${w.pos}</span>
+          <div>
+            <span class="font-bold text-slate-800">${w.en}</span>
+            <span class="text-slate-400 text-sm ml-2">${w.ipa}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500 text-sm">${w.vi}</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform" id="chevron-${i}"></i>
+        </div>
+      </button>
+      <div class="collapsible-content" id="collapse-${i}">
+        <div class="px-5 pb-5 space-y-3 text-sm border-t border-slate-100 pt-3">
+          <div><span class="font-semibold text-slate-600">📖 Định nghĩa:</span> <span class="text-slate-700">${w.enDef}</span></div>
+          <div><span class="font-semibold text-slate-600">💬 Ví dụ:</span> <span class="italic text-slate-700">${w.example}</span> <span class="text-slate-400 text-xs">(${w.exampleVi})</span></div>
+          ${w.collocations&&w.collocations.length?`<div><span class="font-semibold text-slate-600">🔗 Collocations:</span> <span class="text-slate-700">${w.collocations.join(', ')}</span></div>`:''}
+          ${w.synonyms&&w.synonyms.length?`<div><span class="font-semibold text-slate-600">✅ Đồng nghĩa:</span> <span class="text-slate-700">${w.synonyms.map(s=>s.w).join(', ')}</span></div>`:''}
+          ${w.antonyms&&w.antonyms.length?`<div><span class="font-semibold text-slate-600">❌ Trái nghĩa:</span> <span class="text-slate-700">${w.antonyms.map(a=>a.w).join(', ')}</span></div>`:''}
+          ${w.wordFamily&&w.wordFamily.length?`<div><span class="font-semibold text-slate-600">👪 Word Family:</span> <span class="text-slate-700">${w.wordFamily.map(f=>f.w).join(', ')}</span></div>`:''}
+          <button onclick="speakFromList('${w.en.replace(/'/g,"\\'")}','${w.ipa}')" class="btn-press inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full transition hover:opacity-80" style="background:#e0f2fe;color:var(--primary)">
+            🔊 Nghe phát âm
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  if(window.lucide) lucide.createIcons();
+}
+
+function toggleCard(i) {
+  const content = document.getElementById(`collapse-${i}`);
+  const chevron = document.getElementById(`chevron-${i}`);
+  content.classList.toggle('open');
+  chevron.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+function filterVocab() {
+  renderVocabList(document.getElementById('search-input').value);
+}
+
+function speakFromList(word, ipa) {
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang='en-US'; u.rate=0.9; speechSynthesis.speak(u);
+}
+
+// ===== INIT =====
+updateHomeDashboard();
+if(window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
